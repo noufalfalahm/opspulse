@@ -10,10 +10,12 @@ import {
 import { PriorityBadge } from '../feedback/PriorityBadge';
 import { StatusBadge } from '../feedback/StatusBadge';
 import { GrafanaMetadataSection } from './GrafanaMetadataSection';
+import { IncidentTimelineSection } from './IncidentTimelineSection';
 
 interface IncidentDetailDrawerProps {
   incident: IncidentRecord | null;
   canMutate: boolean;
+  actorName: string;
   onClose: () => void;
   onEdit: (incident: IncidentRecord) => void;
   onDelete: (incident: IncidentRecord) => void;
@@ -22,6 +24,7 @@ interface IncidentDetailDrawerProps {
 export const IncidentDetailDrawer = ({
   incident,
   canMutate,
+  actorName,
   onClose,
   onEdit,
   onDelete,
@@ -158,6 +161,12 @@ export const IncidentDetailDrawer = ({
               {incident.summary || 'Tidak ada catatan teknis tambahan.'}
             </p>
           </div>
+
+          <IncidentTimelineSection
+            incidentId={incident.id}
+            canMutate={canMutate}
+            actorName={actorName}
+          />
         </div>
 
         {canMutate && (

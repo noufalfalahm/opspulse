@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type {
   IncidentRecord,
   IncidentService,
-  IncidentStatus,
+  IncidentStatusFilter,
   SortDirection,
   SortField,
   TimeRangeFilter,
@@ -26,7 +26,7 @@ interface AnalyticsInput {
   records: IncidentRecord[];
   timeRange: TimeRangeFilter;
   serviceFilter: IncidentService | 'all';
-  statusFilter: IncidentStatus | 'all';
+  statusFilter: IncidentStatusFilter;
   searchQuery: string;
   sortField: SortField;
   sortDirection: SortDirection;

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type {
   IncidentService,
-  IncidentStatus,
+  IncidentStatusFilter,
   SortDirection,
   SortField,
   TimeRangeFilter,
@@ -10,7 +10,7 @@ import type {
 export const useIncidentFilters = () => {
   const [timeRange, setTimeRangeState] = useState<TimeRangeFilter>('30d');
   const [serviceFilter, setServiceFilterState] = useState<IncidentService | 'all'>('all');
-  const [statusFilter, setStatusFilterState] = useState<IncidentStatus | 'all'>('all');
+  const [statusFilter, setStatusFilterState] = useState<IncidentStatusFilter>('all');
   const [searchQuery, setSearchQueryState] = useState('');
   const [sortField, setSortField] = useState<SortField>('occurredAt');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
@@ -26,7 +26,7 @@ export const useIncidentFilters = () => {
     setCurrentPage(1);
   }, []);
 
-  const setStatusFilter = useCallback((next: IncidentStatus | 'all') => {
+  const setStatusFilter = useCallback((next: IncidentStatusFilter) => {
     setStatusFilterState(next);
     setCurrentPage(1);
   }, []);

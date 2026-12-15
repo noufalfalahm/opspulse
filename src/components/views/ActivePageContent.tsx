@@ -1,7 +1,7 @@
 import type {
   GrafanaSyncLog,
   IncidentRecord,
-  IncidentStatus,
+  IncidentStatusFilter,
   NavigationPage,
   SortDirection,
   SortField,
@@ -24,6 +24,7 @@ import { SettingsView } from './SettingsView';
 interface ActivePageContentProps {
   activePage: NavigationPage;
   isAdmin: boolean;
+  currentUserId: string;
   isInitialLoading: boolean;
   isMutating: boolean;
   theme: ThemeMode;
@@ -42,11 +43,11 @@ interface ActivePageContentProps {
   totalPages: number;
   pageSize: number;
   searchQuery: string;
-  statusFilter: IncidentStatus | 'all';
+  statusFilter: IncidentStatusFilter;
   sortField: SortField;
   sortDirection: SortDirection;
   onSearchChange: (value: string) => void;
-  onStatusChange: (status: IncidentStatus | 'all') => void;
+  onStatusChange: (status: IncidentStatusFilter) => void;
   onSort: (field: SortField) => void;
   onPageChange: (page: number) => void;
   onInspect: (incident: IncidentRecord) => void;
@@ -145,6 +146,7 @@ export const ActivePageContent = (props: ActivePageContentProps) => {
   return (
     <SettingsView
       isAdmin={props.isAdmin}
+      currentUserId={props.currentUserId}
       theme={props.theme}
       totalRecordCount={props.totalDatasetCount}
       realtimeStatus={props.realtimeStatus}

@@ -109,6 +109,7 @@ export const AuthenticatedDashboard = ({
           timeRange={store.timeRange}
           serviceFilter={store.serviceFilter}
           theme={theme}
+          realtimeStatus={store.realtimeStatus}
           isAdmin={isAdmin}
           canExport={!store.isInitialLoading && store.sortedIncidents.length > 0}
           onTimeRangeChange={store.setTimeRange}
@@ -131,6 +132,7 @@ export const AuthenticatedDashboard = ({
           <ActivePageContent
             activePage={activePage}
             isAdmin={isAdmin}
+            currentUserId={user.id}
             isInitialLoading={store.isInitialLoading}
             isMutating={store.isMutating}
             theme={theme}
@@ -170,6 +172,7 @@ export const AuthenticatedDashboard = ({
 
       <AppModalLayer
         isAdmin={isAdmin}
+        actorName={user.fullName}
         isFormOpen={isFormOpen}
         isCsvImportOpen={isCsvImportOpen}
         editingIncident={editingIncident}

@@ -30,6 +30,8 @@ export const INCIDENT_SOURCES = ['manual', 'grafana', 'csv_import'] as const;
 
 export type IncidentSource = (typeof INCIDENT_SOURCES)[number];
 
+export type IncidentStatusFilter = IncidentStatus | 'all' | 'active';
+
 export type TimeRangeFilter = '7d' | '30d' | 'all';
 
 export type NavigationPage = 'dashboard' | 'analytics' | 'data' | 'settings';

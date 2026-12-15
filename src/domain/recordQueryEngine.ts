@@ -1,10 +1,11 @@
 import { getDaysElapsedSince } from './incidentCalendar';
 import {
+  isIncidentOpen,
   PRIORITY_WEIGHT,
   STATUS_WEIGHT,
   type IncidentRecord,
   type IncidentService,
-  type IncidentStatus,
+  type IncidentStatusFilter,
   type SortDirection,
   type SortField,
   type TimeRangeFilter,
@@ -71,12 +72,13 @@ export const filterIncidentsForPreviousPeriod = (
 export const filterIncidentsByTable = (
   records: IncidentRecord[],
   searchQuery: string,
-  status: IncidentStatus | 'all',
+  status: IncidentStatusFilter,
 ): IncidentRecord[] => {
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   return records.filter((record) => {
-    if (status !== 'all' && record.status !== status) return false;
+    if (status === 'active' && !isIncidentOpen(record.status)) return false;
+    if (status !== 'all' && status !== 'active' && record.status !== status) return false;
     if (!normalizedQuery) return true;
 
     const haystack = [

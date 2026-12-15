@@ -9,6 +9,7 @@ import { IncidentFormModal } from './IncidentFormModal';
 
 interface AppModalLayerProps {
   isAdmin: boolean;
+  actorName: string;
   isFormOpen: boolean;
   isCsvImportOpen: boolean;
   editingIncident: IncidentRecord | null;
@@ -34,6 +35,7 @@ interface AppModalLayerProps {
 
 export const AppModalLayer = ({
   isAdmin,
+  actorName,
   isFormOpen,
   isCsvImportOpen,
   editingIncident,
@@ -75,6 +77,7 @@ export const AppModalLayer = ({
     <IncidentDetailDrawer
       incident={inspectedIncident}
       canMutate={isAdmin}
+      actorName={actorName}
       onClose={onCloseDetail}
       onEdit={onEditFromDetail}
       onDelete={onDeleteFromDetail}

@@ -1,4 +1,3 @@
-import { AArrowDown } from 'lucide-react';
 import { formatDurationMinutes } from '../../domain/incidentCalendar';
 import type { IncidentRecord } from '../../domain/incidentSchema';
 import type {

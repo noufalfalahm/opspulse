@@ -1,7 +1,7 @@
 import { Upload } from 'lucide-react';
 import type {
   IncidentRecord,
-  IncidentStatus,
+  IncidentStatusFilter,
   SortDirection,
   SortField,
 } from '../../domain/incidentSchema';
@@ -17,13 +17,13 @@ interface DataManagementViewProps {
   totalPages: number;
   pageSize: number;
   searchQuery: string;
-  statusFilter: IncidentStatus | 'all';
+  statusFilter: IncidentStatusFilter;
   sortField: SortField;
   sortDirection: SortDirection;
   canMutate: boolean;
   isMutating: boolean;
   onSearchChange: (value: string) => void;
-  onStatusChange: (status: IncidentStatus | 'all') => void;
+  onStatusChange: (status: IncidentStatusFilter) => void;
   onSort: (field: SortField) => void;
   onPageChange: (page: number) => void;
   onInspect: (incident: IncidentRecord) => void;

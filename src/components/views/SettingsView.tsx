@@ -9,9 +9,11 @@ import type { RealtimeConnectionState } from '../../infrastructure/supabaseRecor
 import type { ThemeMode } from '../../infrastructure/themeStorageRepository';
 import { PriorityBadge } from '../feedback/PriorityBadge';
 import { GrafanaIntegrationCard } from './GrafanaIntegrationCard';
+import { UserManagementCard } from './UserManagementCard';
 
 interface SettingsViewProps {
   isAdmin: boolean;
+  currentUserId: string;
   theme: ThemeMode;
   totalRecordCount: number;
   realtimeStatus: RealtimeConnectionState;
@@ -24,6 +26,7 @@ interface SettingsViewProps {
 
 export const SettingsView = ({
   isAdmin,
+  currentUserId,
   theme,
   totalRecordCount,
   realtimeStatus,
@@ -113,5 +116,7 @@ export const SettingsView = ({
       onImportCsv={onImportCsv}
       onTriggerGrafanaSync={onTriggerGrafanaSync}
     />
+
+    {isAdmin && <UserManagementCard currentUserId={currentUserId} />}
   </div>
 );

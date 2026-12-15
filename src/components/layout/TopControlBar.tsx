@@ -4,6 +4,7 @@ import type {
   NavigationPage,
   TimeRangeFilter,
 } from '../../domain/incidentSchema';
+import type { RealtimeConnectionState } from '../../infrastructure/supabaseRecordRepository';
 import type { ThemeMode } from '../../infrastructure/themeStorageRepository';
 import { GlobalFilterControls } from './GlobalFilterControls';
 
@@ -12,6 +13,7 @@ interface TopControlBarProps {
   timeRange: TimeRangeFilter;
   serviceFilter: IncidentService | 'all';
   theme: ThemeMode;
+  realtimeStatus: RealtimeConnectionState;
   isAdmin: boolean;
   canExport: boolean;
   onTimeRangeChange: (range: TimeRangeFilter) => void;
@@ -29,11 +31,36 @@ const PAGE_HEADINGS: Record<NavigationPage, string> = {
   settings: 'Pengaturan sistem',
 };
 
+const REALTIME_PILL: Record<
+  RealtimeConnectionState,
+  { label: string; color: string; bg: string; border: string }
+> = {
+  connected: {
+    label: 'Live',
+    color: 'var(--sem-success-text)',
+    bg: 'var(--sem-success-bg)',
+    border: 'var(--sem-success-border)',
+  },
+  connecting: {
+    label: 'Syncing',
+    color: 'var(--sem-warning-text)',
+    bg: 'var(--sem-warning-bg)',
+    border: 'var(--sem-warning-border)',
+  },
+  disconnected: {
+    label: 'Offline',
+    color: 'var(--sem-neutral-text)',
+    bg: 'var(--sem-neutral-bg)',
+    border: 'var(--sem-neutral-border)',
+  },
+};
+
 export const TopControlBar = ({
   activePage,
   timeRange,
   serviceFilter,
   theme,
+  realtimeStatus,
   isAdmin,
   canExport,
   onTimeRangeChange,
@@ -46,6 +73,7 @@ export const TopControlBar = ({
   const showGlobalFilters = activePage !== 'settings';
   const themeLabel = theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
+  const livePill = REALTIME_PILL[realtimeStatus];
 
   return (
     <header
@@ -73,6 +101,21 @@ export const TopControlBar = ({
             <h1 className="text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-lg">
               {PAGE_HEADINGS[activePage]}
             </h1>
+            <span
+              className="font-mono-tabular hidden items-center gap-1.5 rounded-[6px] border px-2 py-0.5 text-[11px] font-medium sm:inline-flex"
+              style={{
+                backgroundColor: livePill.bg,
+                borderColor: livePill.border,
+                color: livePill.color,
+              }}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: livePill.color }}
+                aria-hidden="true"
+              />
+              {livePill.label}
+            </span>
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
