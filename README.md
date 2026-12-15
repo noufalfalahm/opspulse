@@ -2,6 +2,8 @@
 
 **OpsPulse** adalah aplikasi web dashboard monitoring insiden operasional IT (*production-grade*) yang dibangun menggunakan **React, TypeScript, Tailwind CSS, Recharts, dan Lucide**, terhubung penuh ke **Supabase (PostgreSQL, Auth, Realtime, Edge Functions)** dan terintegrasi langsung dengan **Prometheus + Grafana Alerting**.
 
+![OpsPulse — Peta Topologi Layanan 3D](./docs/opspulse-topology-preview.jpg)
+
 ---
 
 ## Arsitektur Sistem (End-to-End)
@@ -30,6 +32,12 @@ Prometheus (Metrics) ──► Grafana (32 Active Panels + Alert Rules)
   - *Total Insiden*, *Insiden Aktif*, *Rata-rata MTTR*, dan *Kepatuhan SLA* (dihitung reaktif terhadap periode sebelumnya, aman dari pembagian nol saat dataset kosong).
 - **Visualisasi Interaktif & Filter Global:**
   - *AreaChart* tren insiden harian, *BarChart* distribusi per layanan, halaman **Analitik SLA**, serta filter global Rentang Waktu (`7 Hari`, `30 Hari`, `Semua Waktu`) dan Layanan.
+- **Topologi Layanan 3D Realtime (8 Kategori):**
+  - Visualisasi kota isometrik 3D beranimasi (`API Gateway` sebagai pusat dikelilingi `Keamanan`, `Autentikasi`, `Basis Data`, `Aplikasi Web`, `Jaringan`, `Pembayaran`, dan `Infrastruktur`) dengan partikel aliran data bergerak dan latar otomatis **Malaikat** (stabil) ↔ **Hantu** (saat > 1 alert `Kritis` aktif).
+- **Notifikasi Real-Time & Link 1-Klik ke Grafana:**
+  - Bunyi peringatan Web Audio & pop-up Browser Notification saat alert masuk, plus tombol **Buka di Grafana** langsung dari detail insiden.
+- **Audit Trail & Manajemen User:**
+  - Riwayat perubahan insiden otomatis (*PostgreSQL trigger*) + catatan progres tim, serta panel **Manajemen Pengguna & Role** (`Admin` / `Viewer`) langsung di Pengaturan.
 - **CRUD Lengkap & Realtime Sync:**
   - Tambah, ubah, hapus, dan lihat detail insiden (termasuk metadata asli dari Grafana seperti `alertname`, `instance`, `severity`). Alert baru dari Grafana otomatis muncul di dashboard tanpa reload.
 - **Import & Export CSV (RFC 4180):**
