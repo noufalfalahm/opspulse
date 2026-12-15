@@ -1,4 +1,4 @@
-import { Download, Menu, Moon, Plus, Sun } from 'lucide-react';
+import { Bell, BellOff, Download, Menu, Moon, Plus, Sun } from 'lucide-react';
 import type {
   IncidentService,
   NavigationPage,
@@ -14,11 +14,13 @@ interface TopControlBarProps {
   serviceFilter: IncidentService | 'all';
   theme: ThemeMode;
   realtimeStatus: RealtimeConnectionState;
+  alertsMuted: boolean;
   isAdmin: boolean;
   canExport: boolean;
   onTimeRangeChange: (range: TimeRangeFilter) => void;
   onServiceChange: (service: IncidentService | 'all') => void;
   onExportCsv: () => void;
+  onToggleAlerts: () => void;
   onToggleTheme: () => void;
   onCreateIncident: () => void;
   onOpenMobileNav: () => void;
@@ -62,11 +64,13 @@ export const TopControlBar = ({
   serviceFilter,
   theme,
   realtimeStatus,
+  alertsMuted,
   isAdmin,
   canExport,
   onTimeRangeChange,
   onServiceChange,
   onExportCsv,
+  onToggleAlerts,
   onToggleTheme,
   onCreateIncident,
   onOpenMobileNav,
@@ -124,10 +128,11 @@ export const TopControlBar = ({
               type="button"
               onClick={onToggleTheme}
               aria-label={themeLabel}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-[0.97]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border hover:border-[var(--border-hover)] active:scale-[0.97]"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: 'var(--border-subtle)',
+                color: theme === 'dark' ? 'var(--sem-warning-text)' : 'var(--accent-stroke)',
               }}
             >
               <ThemeIcon size={16} strokeWidth={1.75} />
@@ -166,18 +171,38 @@ export const TopControlBar = ({
               borderColor: 'var(--border-subtle)',
             }}
           >
-            <Download size={14} strokeWidth={1.75} />
+            <Download size={14} strokeWidth={1.75} style={{ color: 'var(--accent-stroke)' }} />
             <span>Export CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleAlerts}
+            aria-label={alertsMuted ? 'Aktifkan bunyi & notifikasi alert' : 'Bisukan bunyi alert'}
+            title={alertsMuted ? 'Notifikasi alert nonaktif' : 'Notifikasi alert aktif'}
+            className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-[6px] border hover:border-[var(--border-hover)] active:scale-[0.97] sm:h-[34px] sm:w-[34px]"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-subtle)',
+              color: alertsMuted ? 'var(--text-muted)' : 'var(--sem-success-text)',
+            }}
+          >
+            {alertsMuted ? (
+              <BellOff size={15} strokeWidth={1.75} />
+            ) : (
+              <Bell size={15} strokeWidth={1.75} />
+            )}
           </button>
 
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={themeLabel}
-            className="hidden h-[34px] w-[34px] items-center justify-center rounded-[6px] border text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-[0.97] lg:inline-flex"
+            className="hidden h-[34px] w-[34px] items-center justify-center rounded-[6px] border hover:border-[var(--border-hover)] active:scale-[0.97] lg:inline-flex"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--border-subtle)',
+              color: theme === 'dark' ? 'var(--sem-warning-text)' : 'var(--accent-stroke)',
             }}
           >
             <ThemeIcon size={15} strokeWidth={1.75} />

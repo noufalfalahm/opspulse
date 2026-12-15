@@ -1,5 +1,6 @@
-import { Database, Loader2, RefreshCw, Upload } from 'lucide-react';
+import { Database, ExternalLink, Loader2, RefreshCw, Upload } from 'lucide-react';
 import type { GrafanaSyncLog } from '../../domain/incidentSchema';
+import { loadGrafanaBaseUrl } from '../../infrastructure/grafanaUrlRepository';
 import type { RealtimeConnectionState } from '../../infrastructure/supabaseRecordRepository';
 import { formatSyncTimestamp, SyncLogHistoryList } from './SyncLogHistoryList';
 import { WebhookSetupGuide } from './WebhookSetupGuide';
@@ -144,6 +145,17 @@ export const GrafanaIntegrationCard = ({
             <Upload size={14} strokeWidth={1.75} />
             Import CSV
           </button>
+
+          <a
+            href={`${loadGrafanaBaseUrl()}/d/opspulse-full-monitoring`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)] active:scale-[0.97] sm:min-h-[36px]"
+            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+          >
+            <ExternalLink size={14} strokeWidth={1.75} style={{ color: 'var(--accent-stroke)' }} />
+            Buka Grafana
+          </a>
         </div>
       ) : (
         <p className="mt-4 text-xs text-[var(--text-muted)]">

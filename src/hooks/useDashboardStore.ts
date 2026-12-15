@@ -30,7 +30,12 @@ const mergeUniqueById = (
   return Array.from(byId.values());
 };
 
-export const useDashboardStore = () => {
+export interface DashboardStoreOptions {
+  onIncomingIncident?: (incident: IncidentRecord) => void;
+}
+
+export const useDashboardStore = (options?: DashboardStoreOptions) => {
+  const onIncomingIncident = options?.onIncomingIncident;
   const [records, setRecords] = useState<IncidentRecord[]>([]);
   const [syncLogs, setSyncLogs] = useState<GrafanaSyncLog[]>([]);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -62,8 +67,14 @@ export const useDashboardStore = () => {
   }, [loadAllData]);
 
   const handleRealtimeInsert = useCallback(
-    (created: IncidentRecord) => setRecords((prev) => mergeUniqueById(prev, [created])),
-    [],
+    (created: IncidentRecord) => {
+      setRecords((prev) => {
+        const alreadyExists = prev.some((item) => item.id === created.id);
+        if (!alreadyExists) onIncomingIncident?.(created);
+        return mergeUniqueById(prev, [created]);
+      });
+    },
+    [onIncomingIncident],
   );
 
   const handleRealtimeUpdate = useCallback(

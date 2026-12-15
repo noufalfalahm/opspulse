@@ -19,6 +19,29 @@ const KPI_ICON_MAP = {
   sla: ShieldCheck,
 };
 
+const KPI_ICON_TONE = {
+  total: {
+    backgroundColor: 'var(--accent-soft)',
+    borderColor: 'var(--border-hover)',
+    color: 'var(--accent-stroke)',
+  },
+  open: {
+    backgroundColor: 'var(--sem-danger-bg)',
+    borderColor: 'var(--sem-danger-border)',
+    color: 'var(--sem-danger-text)',
+  },
+  mttr: {
+    backgroundColor: 'var(--sem-warning-bg)',
+    borderColor: 'var(--sem-warning-border)',
+    color: 'var(--sem-warning-text)',
+  },
+  sla: {
+    backgroundColor: 'var(--sem-success-bg)',
+    borderColor: 'var(--sem-success-border)',
+    color: 'var(--sem-success-text)',
+  },
+};
+
 export const KpiCard = ({ metric }: KpiCardProps) => {
   const Icon = KPI_ICON_MAP[metric.id];
   const hasTrend = metric.trendPercent !== null;
@@ -46,11 +69,7 @@ export const KpiCard = ({ metric }: KpiCardProps) => {
         <span className="text-xs font-medium text-[var(--text-secondary)]">{metric.label}</span>
         <span
           className="flex h-8 w-8 items-center justify-center rounded-[6px] border"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          style={KPI_ICON_TONE[metric.id]}
         >
           <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
         </span>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { AuthenticatedUser } from '../../domain/authSchema';
 import {
   isIncidentOpen,
@@ -9,6 +9,13 @@ import {
 import { useDashboardStore } from '../../hooks/useDashboardStore';
 import { useIncidentActions } from '../../hooks/useIncidentActions';
 import { useToast } from '../../hooks/useToast';
+import {
+  loadAlertSoundEnabled,
+  notifyIncomingIncident,
+  playAlertChime,
+  requestBrowserNotificationPermission,
+  saveAlertSoundEnabled,
+} from '../../infrastructure/alertNotifier';
 import type { ThemeMode } from '../../infrastructure/themeStorageRepository';
 import { ErrorBanner } from '../feedback/ErrorBanner';
 import { AppModalLayer } from '../modals/AppModalLayer';
@@ -36,8 +43,40 @@ export const AuthenticatedDashboard = ({
   onSignOut,
 }: AuthenticatedDashboardProps) => {
   const isAdmin = user.role === 'admin';
-  const store = useDashboardStore();
   const { toasts, pushToast, dismissToast } = useToast();
+  const [alertSoundEnabled, setAlertSoundEnabled] = useState(loadAlertSoundEnabled);
+
+  const handleIncomingRealtime = useCallback(
+    (incident: IncidentRecord) => {
+      if (!isIncidentOpen(incident.status)) return;
+      notifyIncomingIncident(incident, alertSoundEnabled);
+      pushToast(
+        `Alert masuk: ${incident.service} (${incident.priority})`,
+        incident.priority === 'Kritis' ? 'error' : 'success',
+        `${incident.code} — ${incident.title}`,
+      );
+    },
+    [alertSoundEnabled, pushToast],
+  );
+
+  const store = useDashboardStore({ onIncomingIncident: handleIncomingRealtime });
+
+  const handleToggleAlerts = async () => {
+    const next = !alertSoundEnabled;
+    setAlertSoundEnabled(next);
+    saveAlertSoundEnabled(next);
+    if (!next) {
+      pushToast('Notifikasi suara alert dibisukan', 'success');
+      return;
+    }
+    playAlertChime(false);
+    const perm = await requestBrowserNotificationPermission();
+    pushToast(
+      'Notifikasi alert diaktifkan',
+      'success',
+      perm === 'granted' ? 'Pop-up browser & bunyi peringatan aktif.' : 'Bunyi peringatan aktif.',
+    );
+  };
 
   const [activePage, setActivePage] = useState<NavigationPage>('dashboard');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -110,11 +149,13 @@ export const AuthenticatedDashboard = ({
           serviceFilter={store.serviceFilter}
           theme={theme}
           realtimeStatus={store.realtimeStatus}
+          alertsMuted={!alertSoundEnabled}
           isAdmin={isAdmin}
           canExport={!store.isInitialLoading && store.sortedIncidents.length > 0}
           onTimeRangeChange={store.setTimeRange}
           onServiceChange={store.setServiceFilter}
           onExportCsv={actions.exportVisibleCsv}
+          onToggleAlerts={() => void handleToggleAlerts()}
           onToggleTheme={onToggleTheme}
           onCreateIncident={openCreateModal}
           onOpenMobileNav={() => setIsMobileNavOpen(true)}
