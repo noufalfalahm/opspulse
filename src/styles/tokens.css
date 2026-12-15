@@ -1,0 +1,76 @@
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-canvas: #09090b;
+  --bg-surface: #121215;
+  --bg-elevated: #18181c;
+  --bg-hover: #1f1f24;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --accent-primary: #1d4ed8;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(29, 78, 216, 0.16);
+  --accent-stroke: #3b82f6;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --sem-success-bg: rgba(16, 185, 129, 0.12);
+  --sem-success-text: #34d399;
+  --sem-success-border: rgba(16, 185, 129, 0.25);
+
+  --sem-warning-bg: rgba(245, 158, 11, 0.12);
+  --sem-warning-text: #fbbf24;
+  --sem-warning-border: rgba(245, 158, 11, 0.25);
+
+  --sem-danger-bg: rgba(239, 68, 68, 0.12);
+  --sem-danger-text: #f87171;
+  --sem-danger-border: rgba(239, 68, 68, 0.25);
+
+  --sem-neutral-bg: rgba(161, 161, 170, 0.12);
+  --sem-neutral-text: #d4d4d8;
+  --sem-neutral-border: rgba(161, 161, 170, 0.22);
+
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-bar-muted: #27272a;
+  --backdrop-scrim: rgba(0, 0, 0, 0.68);
+  --radius-outer: 10px;
+  --radius-inner: 6px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f4f5;
+  --bg-hover: #ececf0;
+  --border-subtle: #e4e4e7;
+  --border-hover: #d4d4d8;
+  --accent-primary: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-stroke: #1d4ed8;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  --sem-success-bg: #ecfdf5;
+  --sem-success-text: #047857;
+  --sem-success-border: #a7f3d0;
+
+  --sem-warning-bg: #fffbeb;
+  --sem-warning-text: #b45309;
+  --sem-warning-border: #fde68a;
+
+  --sem-danger-bg: #fef2f2;
+  --sem-danger-text: #b91c1c;
+  --sem-danger-border: #fecaca;
+
+  --sem-neutral-bg: #f4f4f5;
+  --sem-neutral-text: #3f3f46;
+  --sem-neutral-border: #e4e4e7;
+
+  --chart-grid: rgba(9, 9, 11, 0.07);
+  --chart-bar-muted: #e4e4e7;
+  --backdrop-scrim: rgba(9, 9, 11, 0.42);
+}

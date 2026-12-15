@@ -1,0 +1,157 @@
+import { Download, Menu, Moon, Plus, Sun } from 'lucide-react';
+import type {
+  IncidentService,
+  NavigationPage,
+  TimeRangeFilter,
+} from '../../domain/incidentSchema';
+import type { ThemeMode } from '../../infrastructure/themeStorageRepository';
+import { GlobalFilterControls } from './GlobalFilterControls';
+
+interface TopControlBarProps {
+  activePage: NavigationPage;
+  timeRange: TimeRangeFilter;
+  serviceFilter: IncidentService | 'all';
+  theme: ThemeMode;
+  isAdmin: boolean;
+  canExport: boolean;
+  onTimeRangeChange: (range: TimeRangeFilter) => void;
+  onServiceChange: (service: IncidentService | 'all') => void;
+  onExportCsv: () => void;
+  onToggleTheme: () => void;
+  onCreateIncident: () => void;
+  onOpenMobileNav: () => void;
+}
+
+const PAGE_HEADINGS: Record<NavigationPage, string> = {
+  dashboard: 'Ringkasan operasional',
+  analytics: 'Analitik performa SLA',
+  data: 'Manajemen insiden',
+  settings: 'Pengaturan sistem',
+};
+
+export const TopControlBar = ({
+  activePage,
+  timeRange,
+  serviceFilter,
+  theme,
+  isAdmin,
+  canExport,
+  onTimeRangeChange,
+  onServiceChange,
+  onExportCsv,
+  onToggleTheme,
+  onCreateIncident,
+  onOpenMobileNav,
+}: TopControlBarProps) => {
+  const showGlobalFilters = activePage !== 'settings';
+  const themeLabel = theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+  const ThemeIcon = theme === 'dark' ? Sun : Moon;
+
+  return (
+    <header
+      className="sticky top-0 z-30 border-b backdrop-blur-md"
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--bg-surface) 92%, transparent)',
+        borderColor: 'var(--border-subtle)',
+      }}
+    >
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenMobileNav}
+              aria-label="Buka menu navigasi"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:scale-[0.97] lg:hidden"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <Menu size={18} strokeWidth={1.75} />
+            </button>
+            <h1 className="text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-lg">
+              {PAGE_HEADINGS[activePage]}
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={themeLabel}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-[0.97]"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <ThemeIcon size={16} strokeWidth={1.75} />
+            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={onCreateIncident}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] px-3.5 text-xs font-medium text-white hover:bg-[var(--accent-hover)] active:scale-[0.97]"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
+              >
+                <Plus size={15} strokeWidth={1.75} />
+                <span>Tambah</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {showGlobalFilters && (
+            <GlobalFilterControls
+              timeRange={timeRange}
+              serviceFilter={serviceFilter}
+              onTimeRangeChange={onTimeRangeChange}
+              onServiceChange={onServiceChange}
+            />
+          )}
+
+          <button
+            type="button"
+            disabled={!canExport}
+            onClick={onExportCsv}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[34px]"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            <Download size={14} strokeWidth={1.75} />
+            <span>Export CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={themeLabel}
+            className="hidden h-[34px] w-[34px] items-center justify-center rounded-[6px] border text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-[0.97] lg:inline-flex"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            <ThemeIcon size={15} strokeWidth={1.75} />
+          </button>
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={onCreateIncident}
+              className="hidden min-h-[34px] items-center gap-1.5 rounded-[6px] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-hover)] active:scale-[0.97] lg:inline-flex"
+              style={{ backgroundColor: 'var(--accent-primary)' }}
+            >
+              <Plus size={15} strokeWidth={1.75} />
+              <span>Tambah insiden</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};

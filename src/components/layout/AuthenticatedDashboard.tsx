@@ -1,0 +1,193 @@
+import { useState } from 'react';
+import type { AuthenticatedUser } from '../../domain/authSchema';
+import {
+  isIncidentOpen,
+  type IncidentDraft,
+  type IncidentRecord,
+  type NavigationPage,
+} from '../../domain/incidentSchema';
+import { useDashboardStore } from '../../hooks/useDashboardStore';
+import { useIncidentActions } from '../../hooks/useIncidentActions';
+import { useToast } from '../../hooks/useToast';
+import type { ThemeMode } from '../../infrastructure/themeStorageRepository';
+import { ErrorBanner } from '../feedback/ErrorBanner';
+import { AppModalLayer } from '../modals/AppModalLayer';
+import { ActivePageContent } from '../views/ActivePageContent';
+import { SidebarNav } from './SidebarNav';
+import { TopControlBar } from './TopControlBar';
+
+interface AuthenticatedDashboardProps {
+  user: AuthenticatedUser;
+  theme: ThemeMode;
+  isSigningOut: boolean;
+  onToggleTheme: () => void;
+  onSetTheme: (mode: ThemeMode) => void;
+  onSignOut: () => void;
+}
+
+const PAGE_SIZE = 7;
+
+export const AuthenticatedDashboard = ({
+  user,
+  theme,
+  isSigningOut,
+  onToggleTheme,
+  onSetTheme,
+  onSignOut,
+}: AuthenticatedDashboardProps) => {
+  const isAdmin = user.role === 'admin';
+  const store = useDashboardStore();
+  const { toasts, pushToast, dismissToast } = useToast();
+
+  const [activePage, setActivePage] = useState<NavigationPage>('dashboard');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isCsvImportOpen, setIsCsvImportOpen] = useState(false);
+  const [editingIncident, setEditingIncident] = useState<IncidentRecord | null>(null);
+  const [inspectedIncident, setInspectedIncident] = useState<IncidentRecord | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<IncidentRecord | null>(null);
+
+  const actions = useIncidentActions({ ...store, isAdmin, pushToast });
+  const openIncidentCount = store.records.filter((item) => isIncidentOpen(item.status)).length;
+
+  const openCreateModal = () => {
+    if (!isAdmin) return;
+    setEditingIncident(null);
+    setIsFormOpen(true);
+  };
+
+  const openEditModal = (incident: IncidentRecord) => {
+    if (!isAdmin) return;
+    setInspectedIncident(null);
+    setEditingIncident(incident);
+    setIsFormOpen(true);
+  };
+
+  const openCsvModal = () => {
+    if (isAdmin) setIsCsvImportOpen(true);
+  };
+
+  const requestDelete = (incident: IncidentRecord) => {
+    if (isAdmin) setPendingDelete(incident);
+  };
+
+  const handleFormSubmit = async (draft: IncidentDraft) => {
+    const ok = await actions.submitIncident(editingIncident, draft);
+    if (!ok) return;
+    setIsFormOpen(false);
+    setEditingIncident(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    const target = pendingDelete;
+    const ok = await actions.confirmDeleteIncident(target);
+    if (!ok) return;
+    if (inspectedIncident?.id === target.id) setInspectedIncident(null);
+    setPendingDelete(null);
+  };
+
+  return (
+    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <SidebarNav
+        user={user}
+        activePage={activePage}
+        isCollapsed={isSidebarCollapsed}
+        isMobileOpen={isMobileNavOpen}
+        isSigningOut={isSigningOut}
+        openIncidentCount={openIncidentCount}
+        onSelectPage={setActivePage}
+        onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+        onCloseMobile={() => setIsMobileNavOpen(false)}
+        onSignOut={onSignOut}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopControlBar
+          activePage={activePage}
+          timeRange={store.timeRange}
+          serviceFilter={store.serviceFilter}
+          theme={theme}
+          isAdmin={isAdmin}
+          canExport={!store.isInitialLoading && store.sortedIncidents.length > 0}
+          onTimeRangeChange={store.setTimeRange}
+          onServiceChange={store.setServiceFilter}
+          onExportCsv={actions.exportVisibleCsv}
+          onToggleTheme={onToggleTheme}
+          onCreateIncident={openCreateModal}
+          onOpenMobileNav={() => setIsMobileNavOpen(true)}
+        />
+
+        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 p-4 sm:p-6">
+          {store.error && (
+            <ErrorBanner
+              message={store.error}
+              onRetry={() => void store.retryFetch()}
+              onDismiss={store.dismissError}
+            />
+          )}
+
+          <ActivePageContent
+            activePage={activePage}
+            isAdmin={isAdmin}
+            isInitialLoading={store.isInitialLoading}
+            isMutating={store.isMutating}
+            theme={theme}
+            realtimeStatus={store.realtimeStatus}
+            syncLogs={store.syncLogs}
+            kpiMetrics={store.kpiMetrics}
+            timeSeries={store.timeSeries}
+            serviceBreakdown={store.serviceBreakdown}
+            priorityBreakdown={store.priorityBreakdown}
+            statusBreakdown={store.statusBreakdown}
+            globalFiltered={store.globalFiltered}
+            pageItems={store.pagination.items}
+            totalDatasetCount={store.records.length}
+            totalMatchedCount={store.pagination.totalItems}
+            currentPage={store.pagination.currentPage}
+            totalPages={store.pagination.totalPages}
+            pageSize={PAGE_SIZE}
+            searchQuery={store.searchQuery}
+            statusFilter={store.statusFilter}
+            sortField={store.sortField}
+            sortDirection={store.sortDirection}
+            onSearchChange={store.setSearchQuery}
+            onStatusChange={store.setStatusFilter}
+            onSort={store.toggleSort}
+            onPageChange={store.setCurrentPage}
+            onInspect={setInspectedIncident}
+            onEdit={openEditModal}
+            onDelete={requestDelete}
+            onResetFilters={() => store.resetFilters('all')}
+            onCreateNew={openCreateModal}
+            onImportCsv={openCsvModal}
+            onTriggerGrafanaSync={() => void actions.syncGrafana()}
+            onSetTheme={onSetTheme}
+          />
+        </main>
+      </div>
+
+      <AppModalLayer
+        isAdmin={isAdmin}
+        isFormOpen={isFormOpen}
+        isCsvImportOpen={isCsvImportOpen}
+        editingIncident={editingIncident}
+        inspectedIncident={inspectedIncident}
+        pendingDelete={pendingDelete}
+        isMutating={store.isMutating}
+        toasts={toasts}
+        onCloseForm={() => { setIsFormOpen(false); setEditingIncident(null); }}
+        onSubmitForm={handleFormSubmit}
+        onCloseCsvImport={() => setIsCsvImportOpen(false)}
+        onConfirmCsvImport={actions.confirmBulkCsvImport}
+        onCloseDetail={() => setInspectedIncident(null)}
+        onEditFromDetail={openEditModal}
+        onDeleteFromDetail={requestDelete}
+        onConfirmDelete={() => void handleConfirmDelete()}
+        onCancelDelete={() => setPendingDelete(null)}
+        onDismissToast={dismissToast}
+      />
+    </div>
+  );
+};
