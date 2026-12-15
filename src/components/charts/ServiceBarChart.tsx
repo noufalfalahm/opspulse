@@ -77,26 +77,32 @@ export const ServiceBarChart = ({ data }: ServiceBarChartProps) => {
           Tidak ada insiden untuk dibandingkan.
         </div>
       ) : (
-        <div className="h-[240px] w-full">
+        <div className="h-[248px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
+            <BarChart
+              data={data}
+              layout="vertical"
+              margin={{ top: 2, right: 12, left: 6, bottom: 2 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--chart-grid)" />
               <XAxis
-                dataKey="shortLabel"
-                tickLine={false}
-                axisLine={false}
-                interval={0}
-                tick={{ fill: 'var(--text-muted)', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                dy={8}
-              />
-              <YAxis
+                type="number"
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
                 tick={{ fill: 'var(--text-muted)', fontSize: 11, fontFamily: 'JetBrains Mono' }}
               />
+              <YAxis
+                type="category"
+                dataKey="shortLabel"
+                width={68}
+                interval={0}
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: 'var(--text-secondary)', fontSize: 11 }}
+              />
               <Tooltip content={<ServiceTooltip />} cursor={{ fill: 'var(--bg-hover)' }} />
-              <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false}>
+              <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
                 {data.map((entry) => (
                   <Cell
                     key={entry.service}

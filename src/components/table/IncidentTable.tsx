@@ -122,7 +122,7 @@ export const IncidentTable = (props: IncidentTableProps) => {
                     <th
                       key={col.field}
                       scope="col"
-                      className={`px-4 py-2.5 ${col.alignRight ? 'text-right' : 'text-left'}`}
+                      className={`px-3 py-2.5 xl:px-4 ${col.alignRight ? 'text-right' : 'text-left'}`}
                     >
                       <button
                         type="button"
@@ -136,7 +136,7 @@ export const IncidentTable = (props: IncidentTableProps) => {
                       </button>
                     </th>
                   ))}
-                  <th scope="col" className="px-4 py-2.5 text-right">
+                  <th scope="col" className="px-3 py-2.5 text-right xl:px-4">
                     Aksi
                   </th>
                 </tr>

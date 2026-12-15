@@ -18,20 +18,11 @@ interface ServiceTopology3DViewProps {
   onInspectIncident: (incident: IncidentRecord) => void;
 }
 
-type BackdropModeSetting = 'auto' | TopologyBackdropTheme;
-
-const BACKDROP_MODES: Array<{ value: BackdropModeSetting; label: string }> = [
-  { value: 'auto', label: 'Auto' },
-  { value: 'angel', label: 'Malaikat' },
-  { value: 'ghost', label: 'Hantu' },
-];
-
 export const ServiceTopology3DView = ({
   incidents,
   onInspectIncident,
 }: ServiceTopology3DViewProps) => {
   const [selectedService, setSelectedService] = useState<IncidentService>('API Gateway');
-  const [backdropMode, setBackdropMode] = useState<BackdropModeSetting>('auto');
 
   const statsByService = useMemo(() => {
     const map = new Map<IncidentService, ServiceNodeStats>();
@@ -50,10 +41,8 @@ export const ServiceTopology3DView = ({
 
   const openIncidents = incidents.filter((item) => isIncidentOpen(item.status));
   const totalFiring = openIncidents.length;
-  const hasHeavyErrors =
-    totalFiring >= 3 || openIncidents.some((item) => item.priority === 'Kritis');
-  const resolvedBackdrop: TopologyBackdropTheme =
-    backdropMode === 'auto' ? (hasHeavyErrors ? 'ghost' : 'angel') : backdropMode;
+  const criticalOpenCount = openIncidents.filter((item) => item.priority === 'Kritis').length;
+  const resolvedBackdrop: TopologyBackdropTheme = criticalOpenCount > 1 ? 'ghost' : 'angel';
 
   const activeStats = statsByService.get(selectedService);
 
@@ -67,58 +56,27 @@ export const ServiceTopology3DView = ({
             </h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {resolvedBackdrop === 'ghost'
-                ? 'Mode Hantu aktif — terdeteksi beban error/firing tinggi'
-                : 'Mode Malaikat aktif — kondisi layanan stabil'}
+                ? `${criticalOpenCount} alert kritis aktif — mode siaga tinggi`
+                : 'Klik gedung layanan untuk melihat daftar alert aktif secara realtime'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Mode latar topologi"
-              className="inline-flex rounded-[6px] border p-0.5"
-              style={{
-                backgroundColor: 'var(--bg-elevated)',
-                borderColor: 'var(--border-subtle)',
-              }}
-            >
-              {BACKDROP_MODES.map((option) => {
-                const active = backdropMode === option.value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setBackdropMode(option.value)}
-                    aria-pressed={active}
-                    className="rounded-[5px] px-2.5 py-1 text-[11px] font-medium"
-                    style={{
-                      backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
-                      color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <span
-              className="font-mono-tabular inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-xs font-medium"
-              style={{
-                backgroundColor: totalFiring > 0 ? 'var(--sem-danger-bg)' : 'var(--sem-success-bg)',
-                borderColor:
-                  totalFiring > 0 ? 'var(--sem-danger-border)' : 'var(--sem-success-border)',
-                color: totalFiring > 0 ? 'var(--sem-danger-text)' : 'var(--sem-success-text)',
-              }}
-            >
-              {totalFiring > 0 ? (
-                <AlertOctagon size={13} strokeWidth={1.75} />
-              ) : (
-                <CheckCircle2 size={13} strokeWidth={1.75} />
-              )}
-              {totalFiring} firing
-            </span>
-          </div>
+          <span
+            className="font-mono-tabular inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-xs font-medium"
+            style={{
+              backgroundColor: totalFiring > 0 ? 'var(--sem-danger-bg)' : 'var(--sem-success-bg)',
+              borderColor:
+                totalFiring > 0 ? 'var(--sem-danger-border)' : 'var(--sem-success-border)',
+              color: totalFiring > 0 ? 'var(--sem-danger-text)' : 'var(--sem-success-text)',
+            }}
+          >
+            {totalFiring > 0 ? (
+              <AlertOctagon size={13} strokeWidth={1.75} />
+            ) : (
+              <CheckCircle2 size={13} strokeWidth={1.75} />
+            )}
+            {totalFiring} firing
+          </span>
         </div>
 
         <TopologyCityCanvas
