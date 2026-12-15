@@ -22,7 +22,15 @@ export interface GrafanaAnnotationPayload {
 export interface IncidentUpsertRow {
   external_id: string;
   title: string;
-  category: 'API Gateway' | 'Basis Data' | 'Autentikasi' | 'Pembayaran' | 'Infrastruktur';
+  category:
+    | 'API Gateway'
+    | 'Basis Data'
+    | 'Autentikasi'
+    | 'Pembayaran'
+    | 'Infrastruktur'
+    | 'Jaringan'
+    | 'Keamanan'
+    | 'Aplikasi Web';
   priority: 'Kritis' | 'Tinggi' | 'Sedang' | 'Rendah';
   status: 'Terbuka' | 'Investigasi' | 'Selesai' | 'Ditutup';
   occurred_at: string;
@@ -50,6 +58,15 @@ const mapCategory = (
   }
   if (normalized.includes('api') || normalized.includes('gateway') || normalized.includes('ingress')) {
     return 'API Gateway';
+  }
+  if (normalized.includes('net') || normalized.includes('dns') || normalized.includes('vpn') || normalized.includes('jaringan')) {
+    return 'Jaringan';
+  }
+  if (normalized.includes('sec') || normalized.includes('waf') || normalized.includes('ddos') || normalized.includes('keamanan')) {
+    return 'Keamanan';
+  }
+  if (normalized.includes('web') || normalized.includes('frontend') || normalized.includes('aplikasi')) {
+    return 'Aplikasi Web';
   }
   return 'Infrastruktur';
 };

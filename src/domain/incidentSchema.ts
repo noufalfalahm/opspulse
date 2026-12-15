@@ -4,6 +4,9 @@ export const INCIDENT_SERVICES = [
   'Autentikasi',
   'Pembayaran',
   'Infrastruktur',
+  'Jaringan',
+  'Keamanan',
+  'Aplikasi Web',
 ] as const;
 
 export type IncidentService = (typeof INCIDENT_SERVICES)[number];
@@ -34,7 +37,7 @@ export type IncidentStatusFilter = IncidentStatus | 'all' | 'active';
 
 export type TimeRangeFilter = '7d' | '30d' | 'all';
 
-export type NavigationPage = 'dashboard' | 'analytics' | 'data' | 'settings';
+export type NavigationPage = 'dashboard' | 'topology' | 'analytics' | 'data' | 'settings';
 
 export type SortField =
   | 'code'

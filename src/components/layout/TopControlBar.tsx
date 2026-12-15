@@ -26,6 +26,7 @@ interface TopControlBarProps {
 
 const PAGE_HEADINGS: Record<NavigationPage, string> = {
   dashboard: 'Ringkasan operasional',
+  topology: 'Topologi layanan 3D',
   analytics: 'Analitik performa SLA',
   data: 'Manajemen insiden',
   settings: 'Pengaturan sistem',

@@ -19,6 +19,7 @@ import { DashboardSkeleton } from '../feedback/DashboardSkeleton';
 import { AnalyticsView } from './AnalyticsView';
 import { DashboardView } from './DashboardView';
 import { DataManagementView } from './DataManagementView';
+import { ServiceTopology3DView } from './ServiceTopology3DView';
 import { SettingsView } from './SettingsView';
 
 interface ActivePageContentProps {
@@ -91,6 +92,15 @@ export const ActivePageContent = (props: ActivePageContentProps) => {
         onResetFilters={props.onResetFilters}
         onCreateNew={props.onCreateNew}
         onImportCsv={props.onImportCsv}
+      />
+    );
+  }
+
+  if (props.activePage === 'topology') {
+    return (
+      <ServiceTopology3DView
+        incidents={props.globalFiltered}
+        onInspectIncident={props.onInspect}
       />
     );
   }

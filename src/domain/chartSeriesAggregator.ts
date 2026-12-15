@@ -43,6 +43,9 @@ const SERVICE_SHORT_LABELS: Record<IncidentService, string> = {
   Autentikasi: 'Auth',
   Pembayaran: 'Bayar',
   Infrastruktur: 'Infra',
+  Jaringan: 'Jaringan',
+  Keamanan: 'Keamanan',
+  'Aplikasi Web': 'Web App',
 };
 
 const computeAverageDuration = (records: IncidentRecord[]): number => {

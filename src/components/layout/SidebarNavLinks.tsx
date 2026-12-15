@@ -1,4 +1,4 @@
-import { BarChart3, Database, LayoutDashboard, Settings } from 'lucide-react';
+import { BarChart3, Box, Database, LayoutDashboard, Settings } from 'lucide-react';
 import type { NavigationPage } from '../../domain/incidentSchema';
 
 interface SidebarNavLinksProps {
@@ -14,6 +14,7 @@ const NAV_ITEMS: Array<{
   icon: typeof LayoutDashboard;
 }> = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'topology', label: 'Topologi 3D', icon: Box },
   { id: 'analytics', label: 'Analitik', icon: BarChart3 },
   { id: 'data', label: 'Manajemen Data', icon: Database },
   { id: 'settings', label: 'Pengaturan', icon: Settings },
