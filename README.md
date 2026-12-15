@@ -1,5 +1,4 @@
 # OpsPulse — IT Operations & Incident Monitoring Dashboard
-![Uploading Gemini_Generated_Image_4htxga4htxga4htx.jpeg…]()
 
 **OpsPulse** adalah aplikasi web dashboard monitoring insiden operasional IT (*production-grade*) yang dibangun menggunakan **React, TypeScript, Tailwind CSS, Recharts, dan Lucide**, terhubung penuh ke **Supabase (PostgreSQL, Auth, Realtime, Edge Functions)** dan terintegrasi langsung dengan **Prometheus + Grafana Alerting**.
 
