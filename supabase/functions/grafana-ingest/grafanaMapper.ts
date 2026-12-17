@@ -113,8 +113,8 @@ const computeDurationMinutes = (startsAt?: string, endsAt?: string): number => {
 const buildFallbackFingerprint = (alert: GrafanaAlertPayload): string => {
   const name = alert.labels?.alertname ?? 'grafana-alert';
   const instance = alert.labels?.instance ?? 'default';
-  const started = alert.startsAt ?? extractIsoDate();
-  return `grafana:${name}:${instance}:${started}`.slice(0, 120);
+  const service = alert.labels?.service ?? alert.labels?.job ?? 'general';
+  return `grafana:${name}:${instance}:${service}`.toLowerCase().slice(0, 120);
 };
 
 export const mapGrafanaAlertToIncident = (
@@ -124,6 +124,7 @@ export const mapGrafanaAlertToIncident = (
   const labels = alert.labels ?? {};
   const annotations = alert.annotations ?? {};
   const externalId = alert.fingerprint?.trim() || buildFallbackFingerprint(alert);
+  const resolvedStatus = mapStatus(alert.status ?? defaultStatus);
   const rawTitle =
     annotations.summary?.trim() ||
     labels.alertname?.trim() ||
@@ -134,7 +135,7 @@ export const mapGrafanaAlertToIncident = (
     title: rawTitle.slice(0, 150),
     category: mapCategory(labels.service ?? labels.category ?? labels.job ?? labels.component),
     priority: mapPriority(labels.severity ?? labels.priority),
-    status: mapStatus(alert.status ?? defaultStatus),
+    status: resolvedStatus,
     occurred_at: extractIsoDate(alert.startsAt),
     duration_minutes: computeDurationMinutes(alert.startsAt, alert.endsAt),
     assignee: (labels.assignee ?? labels.owner ?? labels.team ?? 'On-Call SRE').trim(),
@@ -148,6 +149,13 @@ export const mapGrafanaAlertToIncident = (
       alertname: labels.alertname ?? null,
       instance: labels.instance ?? null,
       severity: labels.severity ?? null,
+      grafanaStatus: alert.status ?? defaultStatus ?? null,
+      resolvedAt:
+        resolvedStatus === 'Selesai'
+          ? alert.endsAt && !alert.endsAt.startsWith('0001-01-01')
+            ? alert.endsAt
+            : new Date().toISOString()
+          : null,
       labels,
       annotations,
       generatorURL: alert.generatorURL ?? null,

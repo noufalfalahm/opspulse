@@ -8,6 +8,7 @@ import {
 } from '../../domain/incidentSchema';
 import { useDashboardStore } from '../../hooks/useDashboardStore';
 import { useIncidentActions } from '../../hooks/useIncidentActions';
+import { useLiveTabIndicator } from '../../hooks/useLiveTabIndicator';
 import { useToast } from '../../hooks/useToast';
 import {
   loadAlertSoundEnabled,
@@ -59,7 +60,21 @@ export const AuthenticatedDashboard = ({
     [alertSoundEnabled, pushToast],
   );
 
-  const store = useDashboardStore({ onIncomingIncident: handleIncomingRealtime });
+  const handleResolvedRealtime = useCallback(
+    (incident: IncidentRecord) => {
+      pushToast(
+        `Sistem pulih otomatis (Resolved): ${incident.service}`,
+        'success',
+        `${incident.code} — ${incident.title}`,
+      );
+    },
+    [pushToast],
+  );
+
+  const store = useDashboardStore({
+    onIncomingIncident: handleIncomingRealtime,
+    onIncidentResolved: handleResolvedRealtime,
+  });
 
   const handleToggleAlerts = async () => {
     const next = !alertSoundEnabled;
@@ -88,7 +103,11 @@ export const AuthenticatedDashboard = ({
   const [pendingDelete, setPendingDelete] = useState<IncidentRecord | null>(null);
 
   const actions = useIncidentActions({ ...store, isAdmin, pushToast });
-  const openIncidentCount = store.records.filter((item) => isIncidentOpen(item.status)).length;
+  const openIncidents = store.records.filter((item) => isIncidentOpen(item.status));
+  const openIncidentCount = openIncidents.length;
+  const criticalOpenCount = openIncidents.filter((item) => item.priority === 'Kritis').length;
+
+  useLiveTabIndicator(openIncidentCount, criticalOpenCount);
 
   const openCreateModal = () => {
     if (!isAdmin) return;
@@ -136,6 +155,7 @@ export const AuthenticatedDashboard = ({
         isMobileOpen={isMobileNavOpen}
         isSigningOut={isSigningOut}
         openIncidentCount={openIncidentCount}
+        hasCriticalOpen={criticalOpenCount > 0}
         onSelectPage={setActivePage}
         onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
         onCloseMobile={() => setIsMobileNavOpen(false)}

@@ -12,6 +12,7 @@ interface SidebarNavProps {
   isMobileOpen: boolean;
   isSigningOut: boolean;
   openIncidentCount: number;
+  hasCriticalOpen: boolean;
   onSelectPage: (page: NavigationPage) => void;
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
@@ -25,6 +26,7 @@ export const SidebarNav = ({
   isMobileOpen,
   isSigningOut,
   openIncidentCount,
+  hasCriticalOpen,
   onSelectPage,
   onToggleCollapse,
   onCloseMobile,
@@ -90,6 +92,7 @@ export const SidebarNav = ({
           activePage={activePage}
           compact={isCollapsed}
           openIncidentCount={openIncidentCount}
+          hasCriticalOpen={hasCriticalOpen}
           onSelect={handleSelect}
         />
 
@@ -158,6 +161,7 @@ export const SidebarNav = ({
               activePage={activePage}
               compact={false}
               openIncidentCount={openIncidentCount}
+              hasCriticalOpen={hasCriticalOpen}
               onSelect={handleSelect}
             />
             <SidebarAccountFooter

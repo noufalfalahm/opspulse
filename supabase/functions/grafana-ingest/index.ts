@@ -47,18 +47,57 @@ const writeSyncLog = async (
   });
 };
 
+const deduplicateRows = (rows: IncidentUpsertRow[]): IncidentUpsertRow[] => {
+  const byExternalId = new Map<string, IncidentUpsertRow>();
+  for (const row of rows) {
+    const existing = byExternalId.get(row.external_id);
+    if (!existing || row.status === 'Selesai') {
+      byExternalId.set(row.external_id, row);
+    }
+  }
+  return Array.from(byExternalId.values());
+};
+
 const upsertIncidents = async (
   supabase: SupabaseClient,
   rows: IncidentUpsertRow[],
 ): Promise<number> => {
-  if (rows.length === 0) return 0;
+  const uniqueRows = deduplicateRows(rows);
+  if (uniqueRows.length === 0) return 0;
   const { data, error } = await supabase
     .from('incidents')
-    .upsert(rows, { onConflict: 'external_id' })
+    .upsert(uniqueRows, { onConflict: 'external_id' })
     .select('id');
 
   if (error) throw new Error(`Gagal upsert ke tabel incidents: ${error.message}`);
-  return data?.length ?? rows.length;
+  return data?.length ?? uniqueRows.length;
+};
+
+const autoResolveClearedGrafanaAlerts = async (
+  supabase: SupabaseClient,
+  activeExternalIds: Set<string>,
+): Promise<number> => {
+  const { data: openRows, error } = await supabase
+    .from('incidents')
+    .select('id, external_id')
+    .eq('source', 'grafana')
+    .in('status', ['Terbuka', 'Investigasi']);
+
+  if (error || !openRows) return 0;
+
+  const clearedIds = openRows
+    .filter((row) => row.external_id && !activeExternalIds.has(row.external_id))
+    .map((row) => row.id);
+
+  if (clearedIds.length === 0) return 0;
+
+  const { error: updateError } = await supabase
+    .from('incidents')
+    .update({ status: 'Selesai' })
+    .in('id', clearedIds);
+
+  if (updateError) return 0;
+  return clearedIds.length;
 };
 
 const pullFromGrafanaApi = async (): Promise<IncidentUpsertRow[]> => {
@@ -142,9 +181,25 @@ Deno.serve(async (request: Request): Promise<Response> => {
         : payload.alerts.map((alert) => mapGrafanaAlertToIncident(alert, payload.status));
 
     const syncedCount = await upsertIncidents(supabase, rows);
-    await writeSyncLog(supabase, payload.mode, syncedCount, 'success', null);
+    const autoResolvedCount =
+      payload.mode === 'pull'
+        ? await autoResolveClearedGrafanaAlerts(
+            supabase,
+            new Set(rows.filter((r) => r.status !== 'Selesai').map((r) => r.external_id)),
+          )
+        : 0;
 
-    return jsonResponse({ ok: true, mode: payload.mode, recordsSynced: syncedCount }, cors.headers);
+    await writeSyncLog(supabase, payload.mode, syncedCount + autoResolvedCount, 'success', null);
+
+    return jsonResponse(
+      {
+        ok: true,
+        mode: payload.mode,
+        recordsSynced: syncedCount,
+        autoResolved: autoResolvedCount,
+      },
+      cors.headers,
+    );
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses data Grafana.';

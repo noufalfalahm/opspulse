@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import type {
-  GrafanaSyncLog,
-  IncidentDraft,
-  IncidentRecord,
+import {
+  isIncidentOpen,
+  type GrafanaSyncLog,
+  type IncidentDraft,
+  type IncidentRecord,
 } from '../domain/incidentSchema';
 import {
   supabaseRecordRepository,
@@ -32,10 +33,12 @@ const mergeUniqueById = (
 
 export interface DashboardStoreOptions {
   onIncomingIncident?: (incident: IncidentRecord) => void;
+  onIncidentResolved?: (incident: IncidentRecord) => void;
 }
 
 export const useDashboardStore = (options?: DashboardStoreOptions) => {
   const onIncomingIncident = options?.onIncomingIncident;
+  const onIncidentResolved = options?.onIncidentResolved;
   const [records, setRecords] = useState<IncidentRecord[]>([]);
   const [syncLogs, setSyncLogs] = useState<GrafanaSyncLog[]>([]);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -79,12 +82,19 @@ export const useDashboardStore = (options?: DashboardStoreOptions) => {
 
   const handleRealtimeUpdate = useCallback(
     (updated: IncidentRecord) =>
-      setRecords((prev) =>
-        prev.some((item) => item.id === updated.id)
+      setRecords((prev) => {
+        const previous = prev.find((item) => item.id === updated.id);
+        if (previous) {
+          const wasOpen = isIncidentOpen(previous.status);
+          const nowOpen = isIncidentOpen(updated.status);
+          if (wasOpen && !nowOpen) onIncidentResolved?.(updated);
+          if (!wasOpen && nowOpen) onIncomingIncident?.(updated);
+        }
+        return previous
           ? prev.map((item) => (item.id === updated.id ? updated : item))
-          : [updated, ...prev],
-      ),
-    [],
+          : [updated, ...prev];
+      }),
+    [onIncidentResolved, onIncomingIncident],
   );
 
   const handleRealtimeDelete = useCallback(
