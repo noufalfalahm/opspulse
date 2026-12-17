@@ -9,12 +9,14 @@ interface IncidentTimelineSectionProps {
   incidentId: string;
   canMutate: boolean;
   actorName: string;
+  refreshKey?: number;
 }
 
 export const IncidentTimelineSection = ({
   incidentId,
   canMutate,
   actorName,
+  refreshKey = 0,
 }: IncidentTimelineSectionProps) => {
   const [items, setItems] = useState<IncidentActivityItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -38,7 +40,7 @@ export const IncidentTimelineSection = ({
     return () => {
       active = false;
     };
-  }, [incidentId]);
+  }, [incidentId, refreshKey]);
 
   const handleAddNote = async (event: FormEvent) => {
     event.preventDefault();

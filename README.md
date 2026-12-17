@@ -37,15 +37,20 @@ Prometheus (Metrics) ──► Grafana (32 Active Panels + Unified Alert Rules)
   - *AreaChart* tren insiden harian, *BarChart* horizontal distribusi 8 layanan, halaman **Analitik SLA**, tombol filter cepat **Aktif saja**, serta filter global Rentang Waktu (`7 Hari`, `30 Hari`, `Semua Waktu`) dan Layanan.
 - **Topologi Layanan 3D Realtime (8 Kategori):**
   - Visualisasi kota isometrik 3D minimalis beranimasi (`API Gateway` sebagai pusat dikelilingi `Keamanan`, `Autentikasi`, `Basis Data`, `Aplikasi Web`, `Jaringan`, `Pembayaran`, dan `Infrastruktur`) dengan partikel aliran data bergerak.
-  - Dilengkapi **Telemetry Strip** (kesehatan node, alert aktif, SLA global), **Hover Tooltip** metrik per menara (Firing/Total, MTTR, SLA), mode **Sorot bermasalah**, **cincin radar + badge lonceng notifikasi menyala** di atap gedung yang sedang firing, serta **HUD notifikasi live** yang bisa diklik untuk langsung memfokuskan node bermasalah.
+  - Dilengkapi **Telemetry Strip** (kesehatan node, alert aktif, SLA global), **Hover Tooltip** metrik per menara (Firing/Total, MTTR, SLA), mode **Sorot bermasalah**, **Mode Layar Penuh (Command Center / TV Mode)**, **cincin radar + badge lonceng notifikasi menyala** di atap gedung yang sedang firing, serta **HUD notifikasi live** yang bisa diklik untuk langsung memfokuskan node bermasalah.
+- **Asisten Insiden & Solusi (Read-Only / Human-in-the-Loop):**
+  - **Instant Runbook Offline (0 ms):** langsung menjelaskan arti alert, dampak bisnis, kemungkinan akar masalah, langkah penanganan aman, serta perintah diagnostik *read-only* siap salin pada setiap detail insiden tanpa bergantung pada kuota API.
+  - **AI Incident Copilot (Gemini API di Supabase Edge Function):** analisis mendalam & tanya-jawab lanjutan per insiden (`incident-advisor`), 100% *advisory-only* (tanpa eksekusi otomatis ke server) dan tombol **Simpan panduan ke catatan tim** langsung ke Audit Trail.
 - **Sinkronisasi Otomatis & Auto-Resolve Grafana (Real-Time):**
   - Relasi langsung antara status di Grafana dan tampilan web: saat alert berstatus `firing`, insiden langsung muncul di OpsPulse; begitu metrik kembali normal (`resolved`) di Grafana, status di OpsPulse **otomatis berubah menjadi `Selesai` / Normal** dan firing langsung hilang tanpa perlu ubah manual.
 - **Notifikasi Real-Time, Ikon Tab Dinamis & Link 1-Klik ke Grafana:**
   - **Live Browser Tab Indicator:** favicon brand OpsPulse otomatis menampilkan titik notifikasi merah/amber dan jumlah alert di judul tab browser (`(N) FIRING — OpsPulse`) saat ada alert menyala.
   - **Sidebar Live Badge:** indikator lonceng notifikasi berdenyut pada menu **Topologi 3D** saat ada alert aktif.
   - Bunyi peringatan Web Audio & pop-up Browser Notification saat alert masuk, toast pemulihan otomatis saat `resolved`, plus tombol **Buka di Grafana** langsung dari detail insiden.
-- **Audit Trail & Manajemen User:**
+- **Audit Trail, Klaim Tim 1-Klik & Auto-Close Log CSV:**
   - Riwayat perubahan insiden otomatis (*PostgreSQL trigger*) + catatan progres tim, serta panel **Manajemen Pengguna & Role** (`Admin` / `Viewer`) langsung di Pengaturan.
+  - **Klaim Tim 1-Klik (`Tangani saya`):** semua anggota grup dapat mengklaim insiden `Terbuka` (terkunci 1 orang agar 4 anggota lain tidak bentrok), sementara **Admin** memiliki tombol khusus **Lepas insiden** & **Ambil alih**.
+  - **Auto-Close 14 Hari + Log CSV:** menutup insiden lama secara otomatis (default 14 hari, dengan opsi menyertakan insiden `Terbuka/Investigasi`) lengkap dengan riwayat eksekusi yang bisa diunduh ke format CSV.
 - **CRUD Lengkap & Realtime Sync:**
   - Tambah, ubah, hapus, dan lihat detail insiden (termasuk metadata asli dari Grafana seperti `alertname`, `instance`, `severity`, `resolvedAt`). Alert baru dan pemulihan dari Grafana otomatis tampil tanpa reload.
 - **Import & Export CSV (RFC 4180):**
@@ -87,9 +92,11 @@ opspulse/
 │   │   ├── 001_initial_schema.sql           # Skema incidents, grafana_sync_logs, index, Realtime
 │   │   ├── 002_security_rls.sql             # user_profiles, trigger viewer, is_admin(), RLS & GRANT
 │   │   ├── 003_enterprise_upgrades.sql      # Audit trail incident_activity_logs & RPC KPI server
-│   │   └── 004_multipurpose_categories.sql  # Ekspansi 8 kategori layanan serbaguna
+│   │   ├── 004_multipurpose_categories.sql  # Ekspansi 8 kategori layanan serbaguna
+│   │   └── 005_team_claim_and_autoclose.sql # RPC klaim 1 orang, lepas Admin & Auto-Close Log CSV
 │   └── functions/
-│       └── grafana-ingest/                  # Edge Function dual-mode (Webhook Push & Pull API)
+│       ├── grafana-ingest/                  # Edge Function dual-mode (Webhook Push & Pull API)
+│       └── incident-advisor/                # Edge Function AI SRE Advisor (Read-Only, Gemini API)
 ├── src/
 │   ├── domain/                              # Skema, agregasi KPI/grafik, filter/sort, validator
 │   ├── infrastructure/                      # Supabase client, repository, notifier, CSV import/export

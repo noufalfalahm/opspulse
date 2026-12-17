@@ -1,0 +1,77 @@
+[
+  {
+    "labels": { "group": "developer" },
+    "targets": [
+      "https://github.com",
+      "https://gitlab.com",
+      "https://stackoverflow.com",
+      "https://www.npmjs.com",
+      "https://pypi.org",
+      "https://hub.docker.com",
+      "https://developer.mozilla.org",
+      "https://react.dev",
+      "https://vitejs.dev",
+      "https://tailwindcss.com"
+    ]
+  },
+  {
+    "labels": { "group": "cloud" },
+    "targets": [
+      "https://supabase.com",
+      "https://vercel.com",
+      "https://www.cloudflare.com",
+      "https://aws.amazon.com",
+      "https://cloud.google.com",
+      "https://azure.microsoft.com",
+      "https://www.digitalocean.com",
+      "https://www.netlify.com",
+      "https://grafana.com",
+      "https://prometheus.io"
+    ]
+  },
+  {
+    "labels": { "group": "tech" },
+    "targets": [
+      "https://www.google.com",
+      "https://www.apple.com",
+      "https://www.microsoft.com",
+      "https://www.wikipedia.org",
+      "https://www.mozilla.org",
+      "https://www.python.org",
+      "https://nodejs.org",
+      "https://go.dev",
+      "https://www.rust-lang.org",
+      "https://www.postgresql.org"
+    ]
+  },
+  {
+    "labels": { "group": "media" },
+    "targets": [
+      "https://www.bbc.com",
+      "https://www.reuters.com",
+      "https://techcrunch.com",
+      "https://www.theverge.com",
+      "https://arstechnica.com",
+      "https://news.ycombinator.com",
+      "https://dev.to",
+      "https://www.smashingmagazine.com",
+      "https://css-tricks.com",
+      "https://www.freecodecamp.org"
+    ]
+  },
+  {
+    "labels": { "group": "indonesia" },
+    "targets": [
+      "https://www.kompas.com",
+      "https://www.detik.com",
+      "https://www.tempo.co",
+      "https://www.antaranews.com",
+      "https://www.liputan6.com",
+      "https://www.cnnindonesia.com",
+      "https://www.cnbcindonesia.com",
+      "https://www.bmkg.go.id",
+      "https://www.go.id",
+      "https://www.dicoding.com"
+    ]
+  }
+]

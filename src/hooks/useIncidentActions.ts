@@ -9,6 +9,8 @@ interface IncidentActionDependencies {
   createIncident: (draft: IncidentDraft) => Promise<IncidentRecord>;
   updateIncident: (id: string, draft: IncidentDraft) => Promise<IncidentRecord>;
   deleteIncident: (id: string) => Promise<void>;
+  claimIncident: (id: string) => Promise<IncidentRecord>;
+  releaseIncident: (id: string) => Promise<IncidentRecord>;
   bulkUpsertIncidents: (items: BulkUpsertIncidentInput[]) => Promise<IncidentRecord[]>;
   triggerGrafanaPull: () => Promise<{ recordsSynced: number }>;
   pushToast: (title: string, variant?: ToastVariant, description?: string) => void;
@@ -111,9 +113,55 @@ export const useIncidentActions = (deps: IncidentActionDependencies) => {
     }
   };
 
+  const acknowledgeIncident = async (
+    target: IncidentRecord,
+    actorName: string,
+  ): Promise<IncidentRecord | null> => {
+    try {
+      const updated = await deps.claimIncident(target.id);
+      deps.pushToast(
+        `Insiden ${updated.code} diambil alih`,
+        'success',
+        `Penanggung jawab: ${updated.assignee || actorName} · Status: Investigasi`,
+      );
+      return updated;
+    } catch (err) {
+      deps.pushToast(
+        'Gagal mengambil alih insiden',
+        'error',
+        err instanceof Error ? err.message : 'Gagal memperbarui status insiden.',
+      );
+      return null;
+    }
+  };
+
+  const releaseClaimedIncident = async (
+    target: IncidentRecord,
+  ): Promise<IncidentRecord | null> => {
+    if (!deps.isAdmin) return null;
+    try {
+      const updated = await deps.releaseIncident(target.id);
+      deps.pushToast(
+        `Insiden ${updated.code} dilepas`,
+        'success',
+        'Status kembali Terbuka dan dapat diklaim anggota tim lain.',
+      );
+      return updated;
+    } catch (err) {
+      deps.pushToast(
+        'Gagal melepas insiden',
+        'error',
+        err instanceof Error ? err.message : 'Gagal melepas penanganan insiden.',
+      );
+      return null;
+    }
+  };
+
   return {
     submitIncident,
     confirmDeleteIncident,
+    acknowledgeIncident,
+    releaseClaimedIncident,
     exportVisibleCsv,
     confirmBulkCsvImport,
     syncGrafana,

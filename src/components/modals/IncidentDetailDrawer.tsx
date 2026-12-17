@@ -1,8 +1,19 @@
-import { useEffect } from 'react';
-import { CheckCircle2, Pencil, ShieldAlert, Trash2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  CheckCircle2,
+  Loader2,
+  Lock,
+  Pencil,
+  ShieldAlert,
+  Trash2,
+  UserCheck,
+  UserMinus,
+  X,
+} from 'lucide-react';
 import { formatDisplayDate, formatDurationMinutes } from '../../domain/incidentCalendar';
 import {
   INCIDENT_SOURCE_LABELS,
+  isIncidentOpen,
   isIncidentWithinSla,
   SLA_TARGETS_MINUTES,
   type IncidentRecord,
@@ -10,13 +21,17 @@ import {
 import { PriorityBadge } from '../feedback/PriorityBadge';
 import { StatusBadge } from '../feedback/StatusBadge';
 import { GrafanaMetadataSection } from './GrafanaMetadataSection';
+import { IncidentAdvisorSection } from './IncidentAdvisorSection';
 import { IncidentTimelineSection } from './IncidentTimelineSection';
 
 interface IncidentDetailDrawerProps {
   incident: IncidentRecord | null;
   canMutate: boolean;
   actorName: string;
+  isMutating: boolean;
   onClose: () => void;
+  onAcknowledge: (incident: IncidentRecord) => Promise<void>;
+  onRelease: (incident: IncidentRecord) => Promise<void>;
   onEdit: (incident: IncidentRecord) => void;
   onDelete: (incident: IncidentRecord) => void;
 }
@@ -25,10 +40,17 @@ export const IncidentDetailDrawer = ({
   incident,
   canMutate,
   actorName,
+  isMutating,
   onClose,
+  onAcknowledge,
+  onRelease,
   onEdit,
   onDelete,
 }: IncidentDetailDrawerProps) => {
+  const [timelineRefreshKey, setTimelineRefreshKey] = useState(0);
+  const [isAcknowledging, setIsAcknowledging] = useState(false);
+  const [isReleasing, setIsReleasing] = useState(false);
+
   useEffect(() => {
     if (!incident) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -42,6 +64,34 @@ export const IncidentDetailDrawer = ({
 
   const withinSla = isIncidentWithinSla(incident);
   const slaTarget = SLA_TARGETS_MINUTES[incident.priority];
+  const isOpen = isIncidentOpen(incident.status);
+  const isUnclaimed = incident.status === 'Terbuka';
+  const isClaimedByMe = incident.status === 'Investigasi' && incident.assignee === actorName;
+  const isClaimedByOther = incident.status === 'Investigasi' && incident.assignee !== actorName;
+  const canClaimNow = isOpen && (isUnclaimed || (canMutate && isClaimedByOther));
+  const canAdminRelease = canMutate && incident.status === 'Investigasi';
+
+  const handleAcknowledgeClick = async () => {
+    if (!canClaimNow || isAcknowledging || isReleasing || isMutating) return;
+    setIsAcknowledging(true);
+    try {
+      await onAcknowledge(incident);
+      setTimelineRefreshKey((prev) => prev + 1);
+    } finally {
+      setIsAcknowledging(false);
+    }
+  };
+
+  const handleReleaseClick = async () => {
+    if (!canAdminRelease || isReleasing || isAcknowledging || isMutating) return;
+    setIsReleasing(true);
+    try {
+      await onRelease(incident);
+      setTimelineRefreshKey((prev) => prev + 1);
+    } finally {
+      setIsReleasing(false);
+    }
+  };
 
   return (
     <div
@@ -55,7 +105,7 @@ export const IncidentDetailDrawer = ({
       style={{ backgroundColor: 'var(--backdrop-scrim)' }}
     >
       <aside
-        className="animate-drawer flex h-full w-full max-w-md flex-col border-l shadow-2xl"
+        className="animate-drawer flex h-full w-full max-w-lg flex-col border-l shadow-2xl"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
       >
         <div
@@ -119,6 +169,107 @@ export const IncidentDetailDrawer = ({
             </span>
           </div>
 
+          {isUnclaimed && (
+            <div
+              className="flex items-center justify-between gap-3 rounded-[8px] border px-3.5 py-3"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--accent-stroke)',
+              }}
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
+                  Belum ada yang menangani (1 klik)
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">
+                  Klaim insiden ini atas nama <strong>{actorName}</strong> (status{' '}
+                  <strong>Investigasi</strong>) agar anggota grup lain bisa lanjut ke insiden lain.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleAcknowledgeClick()}
+                disabled={isAcknowledging || isMutating}
+                className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-hover)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+                style={{ backgroundColor: 'var(--accent-primary)' }}
+              >
+                {isAcknowledging ? (
+                  <Loader2 size={13} strokeWidth={1.75} className="animate-spin" />
+                ) : (
+                  <UserCheck size={13} strokeWidth={1.75} />
+                )}
+                Tangani saya
+              </button>
+            </div>
+          )}
+
+          {(isClaimedByMe || isClaimedByOther) && (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2.5 rounded-[8px] border px-3.5 py-2.5 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: isClaimedByMe ? 'var(--accent-stroke)' : 'var(--border-subtle)',
+              }}
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                {isClaimedByMe ? (
+                  <UserCheck size={14} strokeWidth={1.75} className="shrink-0 text-[var(--accent-stroke)]" />
+                ) : (
+                  <Lock size={14} strokeWidth={1.75} className="shrink-0 text-[var(--sem-warning-text)]" />
+                )}
+                <span className="text-[var(--text-primary)]">
+                  {isClaimedByMe ? (
+                    <>
+                      Anda sedang menangani insiden ini (<strong>Investigasi</strong>).
+                    </>
+                  ) : (
+                    <>
+                      Sedang ditangani oleh <strong>{incident.assignee}</strong> — terkunci 1 orang.
+                    </>
+                  )}
+                </span>
+              </div>
+
+              {canAdminRelease && (
+                <div className="flex items-center gap-1.5">
+                  {isClaimedByOther && (
+                    <button
+                      type="button"
+                      onClick={() => void handleAcknowledgeClick()}
+                      disabled={isAcknowledging || isReleasing || isMutating}
+                      className="inline-flex min-h-[28px] items-center gap-1 rounded-[6px] border px-2.5 py-1 text-[11px] font-medium text-[var(--accent-stroke)] hover:bg-[var(--bg-hover)] active:scale-[0.97] disabled:opacity-50"
+                      style={{ borderColor: 'var(--accent-stroke)' }}
+                    >
+                      {isAcknowledging ? (
+                        <Loader2 size={11} strokeWidth={1.75} className="animate-spin" />
+                      ) : (
+                        <UserCheck size={11} strokeWidth={1.75} />
+                      )}
+                      Ambil alih
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleReleaseClick()}
+                    disabled={isReleasing || isAcknowledging || isMutating}
+                    className="inline-flex min-h-[28px] items-center gap-1 rounded-[6px] border px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--sem-warning-bg)] active:scale-[0.97] disabled:opacity-50"
+                    style={{
+                      borderColor: 'var(--sem-warning-border)',
+                      color: 'var(--sem-warning-text)',
+                    }}
+                  >
+                    {isReleasing ? (
+                      <Loader2 size={11} strokeWidth={1.75} className="animate-spin" />
+                    ) : (
+                      <UserMinus size={11} strokeWidth={1.75} />
+                    )}
+                    Lepas insiden
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           <dl
             className="grid grid-cols-2 gap-4 rounded-[8px] border p-4 text-xs"
             style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-elevated)' }}
@@ -155,6 +306,13 @@ export const IncidentDetailDrawer = ({
 
           <GrafanaMetadataSection rawMetadata={incident.rawMetadata} />
 
+          <IncidentAdvisorSection
+            incident={incident}
+            canMutate={canMutate}
+            actorName={actorName}
+            onSavedToTimeline={() => setTimelineRefreshKey((prev) => prev + 1)}
+          />
+
           <div>
             <h4 className="text-xs font-medium text-[var(--text-secondary)]">Ringkasan teknis</h4>
             <p className="mt-2 text-sm leading-6 text-[var(--text-primary)]">
@@ -166,6 +324,7 @@ export const IncidentDetailDrawer = ({
             incidentId={incident.id}
             canMutate={canMutate}
             actorName={actorName}
+            refreshKey={timelineRefreshKey}
           />
         </div>
 

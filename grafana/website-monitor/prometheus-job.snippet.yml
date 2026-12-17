@@ -1,0 +1,19 @@
+# Tambahkan job ini di dalam blok `scrape_configs:` pada prometheus.yml Anda.
+# Pastikan file `websites-50.json` juga di-mount ke `/etc/prometheus/websites-50.json` pada container Prometheus.
+  - job_name: 'blackbox_websites'
+    scrape_interval: 60s
+    scrape_timeout: 15s
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/websites-50.json'
+        refresh_interval: 1m
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115

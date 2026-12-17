@@ -58,6 +58,7 @@ interface ActivePageContentProps {
   onCreateNew: () => void;
   onImportCsv: () => void;
   onTriggerGrafanaSync: () => void;
+  onAutoCloseCompleted: () => void;
   onSetTheme: (mode: ThemeMode) => void;
 }
 
@@ -165,6 +166,7 @@ export const ActivePageContent = (props: ActivePageContentProps) => {
       onSetTheme={props.onSetTheme}
       onImportCsv={props.onImportCsv}
       onTriggerGrafanaSync={props.onTriggerGrafanaSync}
+      onAutoCloseCompleted={props.onAutoCloseCompleted}
     />
   );
 };

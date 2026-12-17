@@ -10,6 +10,7 @@ import {
   type BulkUpsertIncidentInput,
   type RealtimeConnectionState,
 } from '../infrastructure/supabaseRecordRepository';
+import { teamOperationsRepository } from '../infrastructure/teamOperationsRepository';
 import { useIncidentAnalytics } from './useIncidentAnalytics';
 import { useIncidentFilters } from './useIncidentFilters';
 import { useIncidentRealtime } from './useIncidentRealtime';
@@ -155,6 +156,26 @@ export const useDashboardStore = (options?: DashboardStoreOptions) => {
     [runMutation],
   );
 
+  const claimIncident = useCallback(
+    (id: string) =>
+      runMutation(async () => {
+        const updated = await teamOperationsRepository.claimIncident(id);
+        setRecords((prev) => prev.map((item) => (item.id === id ? updated : item)));
+        return updated;
+      }, 'Gagal mengambil alih insiden.'),
+    [runMutation],
+  );
+
+  const releaseIncident = useCallback(
+    (id: string) =>
+      runMutation(async () => {
+        const updated = await teamOperationsRepository.releaseIncident(id);
+        setRecords((prev) => prev.map((item) => (item.id === id ? updated : item)));
+        return updated;
+      }, 'Gagal melepas insiden.'),
+    [runMutation],
+  );
+
   const bulkUpsertIncidents = useCallback(
     (items: BulkUpsertIncidentInput[]) =>
       runMutation(async () => {
@@ -206,6 +227,8 @@ export const useDashboardStore = (options?: DashboardStoreOptions) => {
     createIncident,
     updateIncident,
     deleteIncident,
+    claimIncident,
+    releaseIncident,
     bulkUpsertIncidents,
     triggerGrafanaPull,
   };

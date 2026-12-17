@@ -21,32 +21,32 @@ interface TopologyCityCanvasProps {
 }
 
 const TOWERS: Array<{ service: IncidentService; cx: number; cy: number; baseH: number; w: number }> = [
-  { service: 'Keamanan', cx: 450, cy: 125, baseH: 76, w: 26 },
-  { service: 'Autentikasi', cx: 175, cy: 165, baseH: 80, w: 26 },
-  { service: 'Basis Data', cx: 725, cy: 165, baseH: 84, w: 26 },
-  { service: 'Aplikasi Web', cx: 115, cy: 345, baseH: 80, w: 26 },
-  { service: 'API Gateway', cx: 450, cy: 340, baseH: 110, w: 34 },
-  { service: 'Jaringan', cx: 785, cy: 345, baseH: 80, w: 26 },
-  { service: 'Pembayaran', cx: 265, cy: 490, baseH: 80, w: 26 },
-  { service: 'Infrastruktur', cx: 635, cy: 490, baseH: 86, w: 28 },
+  { service: 'Keamanan', cx: 460, cy: 132, baseH: 72, w: 24 },
+  { service: 'Autentikasi', cx: 195, cy: 178, baseH: 72, w: 24 },
+  { service: 'Basis Data', cx: 725, cy: 178, baseH: 72, w: 24 },
+  { service: 'Aplikasi Web', cx: 105, cy: 388, baseH: 72, w: 24 },
+  { service: 'API Gateway', cx: 460, cy: 368, baseH: 96, w: 32 },
+  { service: 'Jaringan', cx: 815, cy: 388, baseH: 72, w: 24 },
+  { service: 'Pembayaran', cx: 275, cy: 525, baseH: 72, w: 24 },
+  { service: 'Infrastruktur', cx: 645, cy: 525, baseH: 72, w: 24 },
 ];
 
 const BG_BLOCKS = [
-  { cx: 55, cy: 235, h: 38, w: 15 },
-  { cx: 305, cy: 115, h: 36, w: 15 },
-  { cx: 595, cy: 115, h: 36, w: 15 },
-  { cx: 855, cy: 235, h: 38, w: 15 },
-  { cx: 450, cy: 525, h: 32, w: 16 },
+  { cx: 52, cy: 255, h: 34, w: 14 },
+  { cx: 322, cy: 122, h: 32, w: 14 },
+  { cx: 598, cy: 122, h: 32, w: 14 },
+  { cx: 868, cy: 255, h: 34, w: 14 },
+  { cx: 460, cy: 556, h: 28, w: 15 },
 ];
 
 const ROUTES: Array<{ id: string; d: string; from: IncidentService; to: IncidentService; dur: string }> = [
-  { id: 'r1', d: 'M 450 340 L 450 232 L 450 125', from: 'API Gateway', to: 'Keamanan', dur: '2.2s' },
-  { id: 'r2', d: 'M 450 340 L 312 252 L 175 165', from: 'API Gateway', to: 'Autentikasi', dur: '2.5s' },
-  { id: 'r3', d: 'M 450 340 L 588 252 L 725 165', from: 'API Gateway', to: 'Basis Data', dur: '2.4s' },
-  { id: 'r4', d: 'M 450 340 L 282 342 L 115 345', from: 'API Gateway', to: 'Aplikasi Web', dur: '2.6s' },
-  { id: 'r5', d: 'M 450 340 L 618 342 L 785 345', from: 'API Gateway', to: 'Jaringan', dur: '2.3s' },
-  { id: 'r6', d: 'M 450 340 L 358 415 L 265 490', from: 'API Gateway', to: 'Pembayaran', dur: '2.1s' },
-  { id: 'r7', d: 'M 450 340 L 542 415 L 635 490', from: 'API Gateway', to: 'Infrastruktur', dur: '2.4s' },
+  { id: 'r1', d: 'M 460 368 L 460 250 L 460 132', from: 'API Gateway', to: 'Keamanan', dur: '2.2s' },
+  { id: 'r2', d: 'M 460 368 L 328 273 L 195 178', from: 'API Gateway', to: 'Autentikasi', dur: '2.5s' },
+  { id: 'r3', d: 'M 460 368 L 592 273 L 725 178', from: 'API Gateway', to: 'Basis Data', dur: '2.4s' },
+  { id: 'r4', d: 'M 460 368 L 282 378 L 105 388', from: 'API Gateway', to: 'Aplikasi Web', dur: '2.6s' },
+  { id: 'r5', d: 'M 460 368 L 638 378 L 815 388', from: 'API Gateway', to: 'Jaringan', dur: '2.3s' },
+  { id: 'r6', d: 'M 460 368 L 368 446 L 275 525', from: 'API Gateway', to: 'Pembayaran', dur: '2.1s' },
+  { id: 'r7', d: 'M 460 368 L 552 446 L 645 525', from: 'API Gateway', to: 'Infrastruktur', dur: '2.4s' },
 ];
 
 const getPalette = (open: number, hasCritical: boolean) => {
@@ -73,9 +73,9 @@ export const TopologyCityCanvas = ({
   });
 
   return (
-    <div className="space-y-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
       <div
-        className="relative overflow-hidden rounded-[8px] border"
+        className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[8px] border"
         style={{ backgroundColor: '#07080c', borderColor: 'var(--border-subtle)' }}
       >
         <TopologyAlertOverlay
@@ -133,8 +133,9 @@ export const TopologyCityCanvas = ({
         )}
 
         <svg
-          viewBox="0 -24 900 590"
-          className="relative z-10 h-[420px] w-full sm:h-[470px]"
+          viewBox="0 -28 920 622"
+          preserveAspectRatio="xMidYMid meet"
+          className="relative z-10 h-[380px] w-full sm:h-[430px] lg:h-full lg:max-h-full"
           role="img"
           aria-label="Topologi 3D layanan OpsPulse dengan animasi aliran data"
         >
@@ -157,11 +158,11 @@ export const TopologyCityCanvas = ({
           </defs>
 
           <g stroke="rgba(255,255,255,0.045)" strokeWidth="1">
-            {Array.from({ length: 15 }).map((_, i) => (
-              <line key={`g1-${i}`} x1={-80 + i * 74} y1={565} x2={260 + i * 74} y2={0} />
+            {Array.from({ length: 16 }).map((_, i) => (
+              <line key={`g1-${i}`} x1={-80 + i * 74} y1={594} x2={260 + i * 74} y2={-28} />
             ))}
-            {Array.from({ length: 15 }).map((_, i) => (
-              <line key={`g2-${i}`} x1={-80 + i * 74} y1={0} x2={260 + i * 74} y2={565} />
+            {Array.from({ length: 16 }).map((_, i) => (
+              <line key={`g2-${i}`} x1={-80 + i * 74} y1={-28} x2={260 + i * 74} y2={594} />
             ))}
           </g>
 
@@ -198,10 +199,11 @@ export const TopologyCityCanvas = ({
           {TOWERS.map((tower) => {
             const stat = statsByService.get(tower.service) ?? { total: 0, open: 0, hasCritical: false, avgMttr: 0, slaRate: 0, items: [] };
             const pal = getPalette(stat.open, stat.hasCritical);
-            const h = Math.min(126, tower.baseH + stat.open * 3);
+            const h = Math.min(tower.baseH + 14, tower.baseH + Math.min(stat.open, 7) * 2);
             const w = tower.w;
             const d = Math.round(w * 0.52);
             const topY = tower.cy - h;
+            const pillW = stat.open >= 100 ? 58 : 50;
             const isSelected = selectedService === tower.service;
             const dimmed = focusFaultyOnly && stat.open === 0;
 
@@ -251,9 +253,9 @@ export const TopologyCityCanvas = ({
                         strokeDasharray="2 2"
                       />
                       <rect
-                        x={tower.cx - 24}
+                        x={tower.cx - pillW / 2}
                         y={topY - d - 34}
-                        width={48}
+                        width={pillW}
                         height={21}
                         rx={10.5}
                         fill={pal.main}
@@ -261,7 +263,7 @@ export const TopologyCityCanvas = ({
                         strokeWidth="1.2"
                         filter="url(#neonBlur)"
                       />
-                      <g transform={`translate(${tower.cx - 17}, ${topY - d - 29.5})`}>
+                      <g transform={`translate(${tower.cx - pillW / 2 + 7}, ${topY - d - 29.5})`}>
                         <path
                           d="M6 1.2a3.2 3.2 0 0 0-3.2 3.2v1.9L1.7 7.6c-.2.2-.05.6.25.6h8.1c.3 0 .45-.4.25-.6L9.2 6.3V4.4A3.2 3.2 0 0 0 6 1.2Z"
                           fill="#ffffff"
@@ -300,7 +302,7 @@ export const TopologyCityCanvas = ({
         </svg>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#3b82f6]" /> Normal

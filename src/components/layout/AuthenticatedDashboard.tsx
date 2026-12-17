@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuthenticatedUser } from '../../domain/authSchema';
 import {
   isIncidentOpen,
@@ -17,6 +17,10 @@ import {
   requestBrowserNotificationPermission,
   saveAlertSoundEnabled,
 } from '../../infrastructure/alertNotifier';
+import {
+  loadAutoClosePolicy,
+  teamOperationsRepository,
+} from '../../infrastructure/teamOperationsRepository';
 import type { ThemeMode } from '../../infrastructure/themeStorageRepository';
 import { ErrorBanner } from '../feedback/ErrorBanner';
 import { AppModalLayer } from '../modals/AppModalLayer';
@@ -103,9 +107,32 @@ export const AuthenticatedDashboard = ({
   const [pendingDelete, setPendingDelete] = useState<IncidentRecord | null>(null);
 
   const actions = useIncidentActions({ ...store, isAdmin, pushToast });
+  const hasAutoClosedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isAdmin || store.isInitialLoading || hasAutoClosedRef.current) return;
+    const policy = loadAutoClosePolicy();
+    if (!policy.autoRunOnLoad) return;
+    hasAutoClosedRef.current = true;
+
+    teamOperationsRepository
+      .runAutoClose(policy.daysThreshold, policy.includeOpen, false)
+      .then((res) => {
+        if (res.closedCount > 0) {
+          pushToast(
+            `Auto-close: ${res.closedCount} insiden lama ditutup`,
+            'success',
+            `Insiden > ${res.daysThreshold} hari otomatis berstatus Ditutup.`,
+          );
+          void store.retryFetch();
+        }
+      })
+      .catch(() => undefined);
+  }, [isAdmin, store.isInitialLoading, store.retryFetch, pushToast]);
   const openIncidents = store.records.filter((item) => isIncidentOpen(item.status));
   const openIncidentCount = openIncidents.length;
   const criticalOpenCount = openIncidents.filter((item) => item.priority === 'Kritis').length;
+  const isTopologyPage = activePage === 'topology';
 
   useLiveTabIndicator(openIncidentCount, criticalOpenCount);
 
@@ -146,8 +173,26 @@ export const AuthenticatedDashboard = ({
     setPendingDelete(null);
   };
 
+  const handleAcknowledgeIncident = async (target: IncidentRecord) => {
+    const updated = await actions.acknowledgeIncident(target, user.fullName);
+    if (updated && inspectedIncident?.id === target.id) {
+      setInspectedIncident(updated);
+    }
+  };
+
+  const handleReleaseIncident = async (target: IncidentRecord) => {
+    const updated = await actions.releaseClaimedIncident(target);
+    if (updated && inspectedIncident?.id === target.id) {
+      setInspectedIncident(updated);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div
+      className={`flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] ${
+        isTopologyPage ? 'lg:h-screen lg:overflow-hidden' : ''
+      }`}
+    >
       <SidebarNav
         user={user}
         activePage={activePage}
@@ -162,7 +207,7 @@ export const AuthenticatedDashboard = ({
         onSignOut={onSignOut}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopControlBar
           activePage={activePage}
           timeRange={store.timeRange}
@@ -181,7 +226,13 @@ export const AuthenticatedDashboard = ({
           onOpenMobileNav={() => setIsMobileNavOpen(true)}
         />
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 p-4 sm:p-6">
+        <main
+          className={
+            isTopologyPage
+              ? 'mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col gap-4 p-4 sm:p-5 lg:overflow-hidden'
+              : 'mx-auto w-full max-w-[1440px] flex-1 space-y-6 p-4 sm:p-6'
+          }
+        >
           {store.error && (
             <ErrorBanner
               message={store.error}
@@ -226,6 +277,7 @@ export const AuthenticatedDashboard = ({
             onCreateNew={openCreateModal}
             onImportCsv={openCsvModal}
             onTriggerGrafanaSync={() => void actions.syncGrafana()}
+            onAutoCloseCompleted={() => void store.retryFetch()}
             onSetTheme={onSetTheme}
           />
         </main>
@@ -246,6 +298,8 @@ export const AuthenticatedDashboard = ({
         onCloseCsvImport={() => setIsCsvImportOpen(false)}
         onConfirmCsvImport={actions.confirmBulkCsvImport}
         onCloseDetail={() => setInspectedIncident(null)}
+        onAcknowledgeFromDetail={handleAcknowledgeIncident}
+        onReleaseFromDetail={handleReleaseIncident}
         onEditFromDetail={openEditModal}
         onDeleteFromDetail={requestDelete}
         onConfirmDelete={() => void handleConfirmDelete()}

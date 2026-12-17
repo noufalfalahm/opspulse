@@ -8,6 +8,7 @@ import {
 import type { RealtimeConnectionState } from '../../infrastructure/supabaseRecordRepository';
 import type { ThemeMode } from '../../infrastructure/themeStorageRepository';
 import { PriorityBadge } from '../feedback/PriorityBadge';
+import { AutoClosePolicyCard } from './AutoClosePolicyCard';
 import { GrafanaIntegrationCard } from './GrafanaIntegrationCard';
 import { UserManagementCard } from './UserManagementCard';
 
@@ -22,6 +23,7 @@ interface SettingsViewProps {
   onSetTheme: (mode: ThemeMode) => void;
   onImportCsv: () => void;
   onTriggerGrafanaSync: () => void;
+  onAutoCloseCompleted: () => void;
 }
 
 export const SettingsView = ({
@@ -35,6 +37,7 @@ export const SettingsView = ({
   onSetTheme,
   onImportCsv,
   onTriggerGrafanaSync,
+  onAutoCloseCompleted,
 }: SettingsViewProps) => (
   <div className="max-w-3xl space-y-6">
     <section className="surface-card p-5">
@@ -116,6 +119,8 @@ export const SettingsView = ({
       onImportCsv={onImportCsv}
       onTriggerGrafanaSync={onTriggerGrafanaSync}
     />
+
+    <AutoClosePolicyCard isAdmin={isAdmin} onAutoCloseCompleted={onAutoCloseCompleted} />
 
     {isAdmin && <UserManagementCard currentUserId={currentUserId} />}
   </div>

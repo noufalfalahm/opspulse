@@ -26,6 +26,8 @@ interface AppModalLayerProps {
     skippedRows: number,
   ) => Promise<boolean>;
   onCloseDetail: () => void;
+  onAcknowledgeFromDetail: (incident: IncidentRecord) => Promise<void>;
+  onReleaseFromDetail: (incident: IncidentRecord) => Promise<void>;
   onEditFromDetail: (incident: IncidentRecord) => void;
   onDeleteFromDetail: (incident: IncidentRecord) => void;
   onConfirmDelete: () => void;
@@ -48,6 +50,8 @@ export const AppModalLayer = ({
   onCloseCsvImport,
   onConfirmCsvImport,
   onCloseDetail,
+  onAcknowledgeFromDetail,
+  onReleaseFromDetail,
   onEditFromDetail,
   onDeleteFromDetail,
   onConfirmDelete,
@@ -78,7 +82,10 @@ export const AppModalLayer = ({
       incident={inspectedIncident}
       canMutate={isAdmin}
       actorName={actorName}
+      isMutating={isMutating}
       onClose={onCloseDetail}
+      onAcknowledge={onAcknowledgeFromDetail}
+      onRelease={onReleaseFromDetail}
       onEdit={onEditFromDetail}
       onDelete={onDeleteFromDetail}
     />
