@@ -7,11 +7,7 @@ import {
   type IncidentService,
 } from '../../domain/incidentSchema';
 import { StatusBadge } from '../feedback/StatusBadge';
-import {
-  TopologyCityCanvas,
-  type ServiceNodeStats,
-  type TopologyBackdropTheme,
-} from './TopologyCityCanvas';
+import { TopologyCityCanvas, type ServiceNodeStats } from './TopologyCityCanvas';
 
 interface ServiceTopology3DViewProps {
   incidents: IncidentRecord[];
@@ -42,7 +38,7 @@ export const ServiceTopology3DView = ({
   const openIncidents = incidents.filter((item) => isIncidentOpen(item.status));
   const totalFiring = openIncidents.length;
   const criticalOpenCount = openIncidents.filter((item) => item.priority === 'Kritis').length;
-  const resolvedBackdrop: TopologyBackdropTheme = criticalOpenCount > 1 ? 'ghost' : 'angel';
+  const isHighAlert = criticalOpenCount > 1;
 
   const activeStats = statsByService.get(selectedService);
 
@@ -55,8 +51,8 @@ export const ServiceTopology3DView = ({
               Peta topologi layanan 3D
             </h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              {resolvedBackdrop === 'ghost'
-                ? `${criticalOpenCount} alert kritis aktif — mode siaga tinggi`
+              {isHighAlert
+                ? `${criticalOpenCount} alert kritis aktif — status siaga tinggi`
                 : 'Klik gedung layanan untuk melihat daftar alert aktif secara realtime'}
             </p>
           </div>
@@ -81,7 +77,7 @@ export const ServiceTopology3DView = ({
 
         <TopologyCityCanvas
           selectedService={selectedService}
-          backdropTheme={resolvedBackdrop}
+          isHighAlert={isHighAlert}
           statsByService={statsByService}
           onSelectService={setSelectedService}
         />

@@ -126,18 +126,6 @@
   }
 }
 
-@keyframes backdropBreathe {
-  0%,
-  100% {
-    opacity: 0.44;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.62;
-    transform: scale(1.025);
-  }
-}
-
 .topo-flow-line {
   animation: flowDash 1.4s linear infinite;
 }
@@ -152,10 +140,6 @@
   animation: towerFloat 3.4s ease-in-out infinite;
 }
 
-.topo-backdrop-breathe {
-  animation: backdropBreathe 5.5s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-modal,
   .animate-drawer,
@@ -163,7 +147,6 @@
   .topo-flow-line,
   .topo-beacon,
   .topo-tower-active,
-  .topo-backdrop-breathe,
   .surface-card-interactive {
     animation: none !important;
     transition: none !important;

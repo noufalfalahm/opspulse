@@ -33,7 +33,7 @@ Prometheus (Metrics) ──► Grafana (32 Active Panels + Alert Rules)
 - **Visualisasi Interaktif & Filter Global:**
   - *AreaChart* tren insiden harian, *BarChart* distribusi per layanan, halaman **Analitik SLA**, serta filter global Rentang Waktu (`7 Hari`, `30 Hari`, `Semua Waktu`) dan Layanan.
 - **Topologi Layanan 3D Realtime (8 Kategori):**
-  - Visualisasi kota isometrik 3D beranimasi (`API Gateway` sebagai pusat dikelilingi `Keamanan`, `Autentikasi`, `Basis Data`, `Aplikasi Web`, `Jaringan`, `Pembayaran`, dan `Infrastruktur`) dengan partikel aliran data bergerak dan latar otomatis **Malaikat** (stabil) ↔ **Hantu** (saat > 1 alert `Kritis` aktif).
+  - Visualisasi kota isometrik 3D beranimasi (`API Gateway` sebagai pusat dikelilingi `Keamanan`, `Autentikasi`, `Basis Data`, `Aplikasi Web`, `Jaringan`, `Pembayaran`, dan `Infrastruktur`) dengan partikel aliran data bergerak dan indikator warna status realtime.
 - **Notifikasi Real-Time & Link 1-Klik ke Grafana:**
   - Bunyi peringatan Web Audio & pop-up Browser Notification saat alert masuk, plus tombol **Buka di Grafana** langsung dari detail insiden.
 - **Audit Trail & Manajemen User:**
