@@ -2,7 +2,6 @@
 
 **OpsPulse** adalah aplikasi web dashboard monitoring insiden operasional IT (*production-grade*) yang dibangun menggunakan **React, TypeScript, Tailwind CSS, Recharts, dan Lucide**, terhubung penuh ke **Supabase (PostgreSQL, Auth, Realtime, Edge Functions)** dan terintegrasi langsung dengan **Prometheus + Grafana Alerting**.
 
-![OpsPulse — Peta Topologi Layanan 3D](./docs/opspulse-topology-preview.jpg)
 
 ---
 
