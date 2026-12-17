@@ -1,77 +1,95 @@
-# OpsPulse — IT Operations & Incident Monitoring Dashboard
+<div align="center">
 
-**OpsPulse** adalah aplikasi web dashboard monitoring insiden operasional IT (*production-grade*) yang dibangun menggunakan **React, TypeScript, Tailwind CSS, Recharts, dan Lucide**, terhubung penuh ke **Supabase (PostgreSQL, Auth, Realtime, Edge Functions)** dan terintegrasi langsung dengan **Prometheus + Grafana Alerting**.
+# OpsPulse
 
+**IT Operations, Real-Time Incident Command & 3D Service Topology Dashboard**
+
+[![React](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-1d4ed8?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-0f172a?style=flat-square&logo=tailwindcss&logoColor=38bdf8)](https://tailwindcss.com)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres_%7C_Realtime_%7C_Edge-18181b?style=flat-square&logo=supabase&logoColor=3ecf8e)](https://supabase.com)
+[![Grafana](https://img.shields.io/badge/Grafana_+_Prometheus-Unified_Alerting-18181b?style=flat-square&logo=grafana&logoColor=f46800)](https://grafana.com)
+[![Vitest](https://img.shields.io/badge/Tests-Vitest_Passing-15803d?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev)
+
+*Platform pemantauan insiden operasional IT berbasis real-time yang menghubungkan **Prometheus, Blackbox Exporter, dan Grafana Alerting** langsung ke **Supabase** dan antarmuka **Topologi Layanan 3D** bergaya Quiet Luxury SaaS.*
+
+</div>
+
+---
+
+## Ringkasan Eksekutif
+
+**OpsPulse** dirancang untuk tim operasional IT / NOC / SRE agar dapat memantau kesehatan infrastruktur maupun puluhan website secara bersamaan dalam satu layar komando:
+
+- **Sinkronisasi 2-Arah Otomatis dengan Grafana:** alert `firing` langsung muncul real-time; begitu metrik kembali normal (`resolved`), status di OpsPulse **otomatis berubah menjadi `Selesai`** tanpa intervensi manual.
+- **Topologi Layanan 3D Interaktif:** visualisasi 8 layanan inti (`API Gateway` di pusat) terkunci pas 1 layar penuh, lengkap dengan cincin radar, lonceng notifikasi menyala, *hover telemetry*, *search bar* insiden, dan **Mode Layar Penuh (TV/NOC)**.
+- **Asisten Insiden Read-Only (Human-in-the-Loop):** memadukan **Instant Runbook Offline (0 ms)** dan **AI Incident Copilot (Gemini API di Edge Function)** yang menjelaskan akar masalah & perintah cek aman tanpa pernah mengeksekusi server secara otomatis.
+- **Kolaborasi 1 Grup Tanpa Bentrok:** sistem **Klaim 1-Klik (`Tangani saya`)** yang terkunci 1 orang per insiden, tombol **Lepas Insiden** khusus Admin, **Audit Trail** otomatis, dan **Auto-Close 14 Hari + Log CSV**.
 
 ---
 
 ## Arsitektur Sistem (End-to-End)
 
 ```text
-Prometheus (Metrics) ──► Grafana (32 Active Panels + Unified Alert Rules)
-                                │
-                                │  Webhook POST: firing & resolved
-                                │  (constant-time secret / Bearer auth)
-                                ▼
-                  Supabase Edge Function (grafana-ingest)
-                                │
-                                │  Schema Validation + Deduplicated Upsert
-                                │  + Auto-Resolve Sync (Firing ⇄ Selesai)
-                                ▼
-       Supabase PostgreSQL (incidents, incident_activity_logs,
-                            incident_autoclose_logs, grafana_sync_logs, user_profiles)
-                                │
-                                │  Supabase Realtime (postgres_changes)
-                                ▼
-                 OpsPulse Web Dashboard (React + Vite + Tailwind)
+Prometheus + Node Exporter + Blackbox Exporter (50 Websites)
+                            │
+                            ▼
+        Grafana (32+ Panels + Unified Alert Rules)
+                            │  Webhook POST: firing & resolved
+                            │  (constant-time secret / Bearer auth)
+                            ▼
+          Supabase Edge Function (grafana-ingest)
+                            │  Schema Validation · Deduplicated Upsert
+                            │  Auto-Resolve Sync (Firing ⇄ Selesai)
+                            ▼
+   Supabase PostgreSQL (incidents · incident_activity_logs ·
+                        incident_autoclose_logs · user_profiles)
+              │                                    ▲
+              │ Realtime (postgres_changes)        │ Read-Only AI Diagnosis
+              ▼                                    │ (JWT Auth · Gemini API)
+   OpsPulse Dashboard (React 19 + Vite 6) ─────────┴──► Edge Function (incident-advisor)
 ```
 
 ---
 
 ## Fitur Utama
 
-- **4 Metrik KPI Dinamis (Single Source of Truth):**
-  - *Total Insiden*, *Insiden Aktif*, *Rata-rata MTTR*, dan *Kepatuhan SLA* (dihitung reaktif terhadap periode sebelumnya, aman dari pembagian nol saat dataset kosong).
-- **Visualisasi Interaktif & Filter Global:**
-  - *AreaChart* tren insiden harian, *BarChart* horizontal distribusi 8 layanan, halaman **Analitik SLA**, tombol filter cepat **Aktif saja**, serta filter global Rentang Waktu (`7 Hari`, `30 Hari`, `Semua Waktu`) dan Layanan.
-- **Topologi Layanan 3D Realtime (8 Kategori):**
-  - Visualisasi kota isometrik 3D minimalis beranimasi (`API Gateway` sebagai pusat dikelilingi `Keamanan`, `Autentikasi`, `Basis Data`, `Aplikasi Web`, `Jaringan`, `Pembayaran`, dan `Infrastruktur`) dengan partikel aliran data bergerak.
-  - Dilengkapi **Telemetry Strip** (kesehatan node, alert aktif, SLA global), **Hover Tooltip** metrik per menara (Firing/Total, MTTR, SLA), mode **Sorot bermasalah**, **Mode Layar Penuh (Command Center / TV Mode)**, **viewport 1 layar terkunci** (hanya daftar alert panel kanan yang dapat digulir lengkap dengan **search bar instan & filter cepat `Aktif`**), **cincin radar + badge lonceng notifikasi menyala** di atap gedung yang sedang firing, serta **HUD notifikasi live** yang bisa diklik untuk langsung memfokuskan node bermasalah.
-- **Asisten Insiden & Solusi (Read-Only / Human-in-the-Loop):**
-  - **Instant Runbook Offline (0 ms):** langsung menjelaskan arti alert, dampak bisnis, kemungkinan akar masalah, langkah penanganan aman, serta perintah diagnostik *read-only* siap salin pada setiap detail insiden tanpa bergantung pada kuota API.
-  - **AI Incident Copilot (Gemini API di Supabase Edge Function):** analisis mendalam & tanya-jawab lanjutan per insiden (`incident-advisor`), 100% *advisory-only* (tanpa eksekusi otomatis ke server) dan tombol **Simpan panduan ke catatan tim** langsung ke Audit Trail.
-- **Sinkronisasi Otomatis & Auto-Resolve Grafana (Real-Time):**
-  - Relasi langsung antara status di Grafana dan tampilan web: saat alert berstatus `firing`, insiden langsung muncul di OpsPulse; begitu metrik kembali normal (`resolved`) di Grafana, status di OpsPulse **otomatis berubah menjadi `Selesai` / Normal** dan firing langsung hilang tanpa perlu ubah manual.
-- **Notifikasi Real-Time, Ikon Tab Dinamis & Link 1-Klik ke Grafana:**
-  - **Live Browser Tab Indicator:** favicon brand OpsPulse otomatis menampilkan titik notifikasi merah/amber dan jumlah alert di judul tab browser (`(N) FIRING — OpsPulse`) saat ada alert menyala.
-  - **Sidebar Live Badge:** indikator lonceng notifikasi berdenyut pada menu **Topologi 3D** saat ada alert aktif.
-  - Bunyi peringatan Web Audio & pop-up Browser Notification saat alert masuk, toast pemulihan otomatis saat `resolved`, plus tombol **Buka di Grafana** langsung dari detail insiden.
-- **Audit Trail, Klaim Tim 1-Klik & Auto-Close Log CSV:**
-  - Riwayat perubahan insiden otomatis (*PostgreSQL trigger*) + catatan progres tim, serta panel **Manajemen Pengguna & Role** (`Admin` / `Viewer`) langsung di Pengaturan.
-  - **Klaim Tim 1-Klik (`Tangani saya`):** semua anggota grup dapat mengklaim insiden `Terbuka` (terkunci 1 orang agar 4 anggota lain tidak bentrok), sementara **Admin** memiliki tombol khusus **Lepas insiden** & **Ambil alih**.
-  - **Auto-Close 14 Hari + Log CSV:** menutup insiden lama secara otomatis (default 14 hari, dengan opsi menyertakan insiden `Terbuka/Investigasi`) lengkap dengan riwayat eksekusi yang bisa diunduh ke format CSV.
-- **CRUD Lengkap & Realtime Sync:**
-  - Tambah, ubah, hapus, dan lihat detail insiden (termasuk metadata asli dari Grafana seperti `alertname`, `instance`, `severity`, `resolvedAt`). Alert baru dan pemulihan dari Grafana otomatis tampil tanpa reload.
-- **Import & Export CSV (RFC 4180):**
-  - **Export CSV** sesuai filter aktif dengan nama berkas bertanggal.
-  - **Import CSV Massal** (khusus `admin`) dengan pratinjau baris valid, daftar error per nomor baris, dan tombol unduh template CSV kosong.
-- **Keamanan Produksi (Auth + RBAC + RLS):**
-  - **Supabase Auth** (email/password) dengan Auth Guard penuh.
-  - **Row Level Security (RLS)** di PostgreSQL dan **Role-Based UI**:
-    - `admin`: akses penuh (CRUD, Import CSV, Sinkronisasi Grafana, Manajemen Role, Lepas/Ambil Alih Insiden, Auto-Close).
-    - `viewer`: akses pantau + klaim 1-klik `Tangani saya` pada insiden `Terbuka` (terkunci 1 orang, tanpa hak edit/hapus data lain), lengkap dengan KPI, grafik, topologi, Instant Runbook, dan Export CSV.
-  - **Hardened Grafana Endpoint:** verifikasi secret *constant-time* (`x-grafana-webhook-secret` / `Authorization: Bearer`) untuk Mode Webhook, verifikasi JWT + role `admin` untuk Mode Pull Sync, pembatasan CORS (`ALLOWED_ORIGIN`), dan validasi skema payload.
-- **Sistem Desain Quiet Luxury SaaS:**
-  - Mendukung **Dark Mode & Light Mode** persisten, tipografi `Inter` + `JetBrains Mono` (`tabular-nums`), ikon adaptif tema, dan desain responsif desktop/mobile.
+| Modul | Kapabilitas |
+| :--- | :--- |
+| **KPI & Analitik SLA** | 4 KPI dinamis (*Total Insiden*, *Insiden Aktif*, *Rata-rata MTTR*, *Kepatuhan SLA*), *AreaChart* tren harian, *BarChart* 8 layanan, dan filter global (`7 Hari`, `30 Hari`, `Semua Waktu`). |
+| **Topologi Layanan 3D** | 8 menara isometrik beranimasi (`API Gateway`, `Keamanan`, `Autentikasi`, `Basis Data`, `Aplikasi Web`, `Jaringan`, `Pembayaran`, `Infrastruktur`), *Telemetry Strip*, *Hover Tooltip*, mode **Sorot bermasalah**, **Mode Layar Penuh**, serta panel kanan dengan **Search Bar & filter `Aktif`** yang dapat digulir terpisah. |
+| **Notifikasi & Tab Live** | Favicon brand dinamis dengan titik notifikasi merah/amber + jumlah alert di judul tab browser (`(N) FIRING — OpsPulse`), badge lonceng di sidebar **Topologi 3D**, bunyi Web Audio, Browser Notification, toast pemulihan otomatis, dan tombol **1-klik Buka di Grafana**. |
+| **Asisten Insiden (Read-Only)** | **Instant Runbook (0 ms)** untuk CPU, RAM/OOM, Disk, Target Down, Database, HTTP 5xx, & Keamanan/SSL dengan perintah `read-only` siap salin, plus tombol **Analisis AI & Tanya AI (Gemini)** dan simpan panduan ke Audit Trail. |
+| **Kolaborasi Tim & Audit** | **Klaim 1-Klik (`Tangani saya`)** terkunci 1 orang (`Investigasi`), tombol **Lepas insiden** & **Ambil alih** khusus Admin, Audit Trail otomatis (*PostgreSQL trigger*), serta panel **Manajemen Pengguna & Role**. |
+| **Auto-Close & CSV** | Penutupan otomatis insiden lama (default **14 hari**, dapat dikustomisasi & opsional mencakup `Terbuka/Investigasi`) dengan **Log Eksekusi CSV**, ditambah **Export CSV** & **Import CSV Massal** (RFC 4180). |
+| **Paket 50 Websites** | Siap pakai di `grafana/website-monitor/`: dashboard Grafana 14 panel + konfigurasi Blackbox Exporter untuk memantau **Uptime, HTTP Code, Latency, dan sisa masa berlaku SSL** 50 website sekaligus. |
+
+---
+
+## Matriks Hak Akses & Keamanan (RBAC + RLS)
+
+Seluruh kontrol akses ditegakkan pada **dua lapis**: antarmuka (*Role-Based UI*) dan database (**PostgreSQL Row Level Security** + fungsi `SECURITY DEFINER` terbatas).
+
+| Fitur / Aksi | `Admin` | `Viewer` (Anggota Grup) |
+| :--- | :---: | :---: |
+| Pantau Dashboard, Topologi 3D, Analitik & Export CSV | Ya | Ya |
+| Baca Instant Runbook & Tanya Asisten AI (Read-Only) | Ya | Ya |
+| Klaim insiden `Terbuka` (`Tangani saya` — terkunci 1 orang) | Ya | Ya |
+| Lepas insiden (`Release`) & Ambil alih dari anggota lain | Ya | Tidak |
+| Tambah / Ubah / Hapus Insiden & Import CSV Massal | Ya | Tidak |
+| Atur Auto-Close 14 Hari, Sinkronisasi Grafana & Manajemen Role | Ya | Tidak |
+
+> [!NOTE]
+> **Keamanan Produksi:** Tidak ada kredensial rahasia di sisi frontend (hanya `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`). Endpoint `grafana-ingest` dilindungi verifikasi secret *constant-time* + pembatasan CORS (`ALLOWED_ORIGIN`), sedangkan `incident-advisor` dilindungi JWT Supabase + `GEMINI_API_KEY` khusus di server.
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, Recharts, Lucide React
+- **Frontend:** React 19, TypeScript (Strict), Vite 6, Tailwind CSS v4, Recharts, Lucide React
+- **Backend & Database:** Supabase PostgreSQL (RLS + RPC), Supabase Auth, Supabase Realtime, Edge Functions (Deno)
+- **AI & Observability:** Gemini API (`@google/genai`, *advisory-only*), Prometheus, Blackbox Exporter, Grafana Unified Alerting
 - **Testing:** Vitest
-- **Backend & Database:** Supabase PostgreSQL, Supabase Auth, Supabase Realtime, Supabase Edge Functions (Deno)
-- **Observability:** Prometheus & Grafana Unified Alerting
 
 ---
 
@@ -83,80 +101,78 @@ opspulse/
 │   └── favicon.svg                          # Ikon brand OpsPulse
 ├── grafana/
 │   ├── opspulse-monitoring-dashboard.json   # Dashboard Grafana 32 panel aktif
-│   ├── opspulse-stress-test-dashboard.json  # Dashboard pengujian alert multi-layanan
-│   ├── opspulse-alert-rules.yaml            # Referensi Alert Rules terpetakan ke OpsPulse
-│   ├── website-monitor/                     # Paket Blackbox Exporter & Dashboard 50 Websites (Uptime, Latency, SSL)
+│   ├── opspulse-stress-test-dashboard.json  # Dashboard simulasi alert multi-layanan
+│   ├── opspulse-alert-rules.yaml            # Referensi Alert Rules OpsPulse
+│   ├── website-monitor/                     # Paket 50 Websites (Dashboard, Blackbox, Targets JSON)
 │   └── provisioning/                        # Provisioning contact points, policies & dashboards
 ├── supabase/
 │   ├── migrations/
-│   │   ├── 001_initial_schema.sql           # Skema incidents, grafana_sync_logs, index, Realtime
-│   │   ├── 002_security_rls.sql             # user_profiles, trigger viewer, is_admin(), RLS & GRANT
-│   │   ├── 003_enterprise_upgrades.sql      # Audit trail incident_activity_logs & RPC KPI server
+│   │   ├── 001_initial_schema.sql           # Tabel incidents, sync logs, index & Realtime
+│   │   ├── 002_security_rls.sql             # user_profiles, is_admin(), RLS & GRANT
+│   │   ├── 003_enterprise_upgrades.sql      # Audit trail & RPC agregasi KPI server-side
 │   │   ├── 004_multipurpose_categories.sql  # Ekspansi 8 kategori layanan serbaguna
 │   │   └── 005_team_claim_and_autoclose.sql # RPC klaim 1 orang, lepas Admin & Auto-Close Log CSV
 │   └── functions/
-│       ├── grafana-ingest/                  # Edge Function dual-mode (Webhook Push & Pull API)
-│       └── incident-advisor/                # Edge Function AI SRE Advisor (Read-Only, Gemini API)
+│       ├── grafana-ingest/                  # Edge Function Webhook Push & Pull Sync Grafana
+│       └── incident-advisor/                # Edge Function AI Incident Advisor (Read-Only)
 ├── src/
-│   ├── domain/                              # Skema, agregasi KPI/grafik, filter/sort, validator
+│   ├── domain/                              # Skema, agregasi KPI/grafik, query engine, Instant Runbook
 │   ├── infrastructure/                      # Supabase client, repository, notifier, CSV import/export
-│   ├── hooks/                               # Auth session, dashboard store, Realtime, live tab, toast, tema
-│   ├── components/                          # Layout, KPI, charts, 3D topology, table, modals, views, auth
-│   ├── __tests__/                           # Unit tests Vitest (KPI, CSV importer, query engine, runbook advisor)
-│   └── styles/tokens.css                    # Token warna Quiet Luxury SaaS (Dark & Light)
+│   ├── hooks/                               # Auth, store, Realtime, live tab favicon, toast, tema
+│   ├── components/                          # Layout, KPI, charts, 3D topology, table, modals, views
+│   ├── __tests__/                           # Unit tests Vitest (KPI, CSV, Query Engine, Runbook)
+│   └── styles/tokens.css                    # Design tokens Quiet Luxury SaaS (Dark & Light)
 ├── .env.example                             # Template environment variables
-├── DEPLOYMENT.md                            # Panduan lengkap deploy produksi
+├── DEPLOYMENT.md                            # Panduan lengkap deploy produksi (Supabase + Vercel)
 └── package.json
 ```
 
 ---
 
-## Menjalankan Secara Lokal
+## Quick Start (Pengembangan Lokal)
 
-### 1. Instalasi dependensi
+### 1. Instalasi & Environment
 ```bash
 npm install
-```
-
-### 2. Konfigurasi environment
-Salin `.env.example` menjadi `.env` dan isi kredensial publik Supabase Anda:
-```bash
 cp .env.example .env
 ```
+Isi kredensial publik proyek Supabase Anda di `.env`:
 ```env
 VITE_SUPABASE_URL=https://<project-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<publishable-or-anon-key>
 ```
 
-### 3. Jalankan migrasi database & buat akun Admin
-Jalankan seluruh file di `supabase/migrations/` secara berurutan (`001` hingga `005`) di **Supabase SQL Editor** (atau via `supabase db push`), buat user di **Authentication → Users**, lalu promosikan menjadi `admin`:
+### 2. Migrasi Database & Akun Admin
+Jalankan seluruh file di `supabase/migrations/` secara berurutan (**`001` hingga `005`**) di **Supabase SQL Editor**, buat akun di **Authentication → Users**, lalu promosikan menjadi `admin`:
 ```sql
 update public.user_profiles
 set role = 'admin', full_name = 'Admin OpsPulse'
 where id = (select id from auth.users where email = 'admin@perusahaan.id' limit 1);
 ```
 
-### 4. Jalankan server development
+### 3. Jalankan Aplikasi
 ```bash
 npm run dev
 ```
-Buka `http://localhost:5173/` di browser Anda.
+Akses aplikasi pada `http://localhost:5173/`.
 
 ---
 
 ## Integrasi Grafana & Deployment Produksi
 
-- **Import Dashboard Grafana (32 Panel):** di Grafana buka **Dashboards → New → Import**, unggah `grafana/opspulse-monitoring-dashboard.json`, lalu pilih datasource Prometheus Anda.
-- **Monitoring 50 Website (Blackbox Exporter):** gunakan paket di `grafana/website-monitor/` (`opspulse-50-websites-dashboard.json`, `websites-50.json`, dan `blackbox.yml`) untuk memantau Uptime, HTTP Code, Latency, dan sisa SSL 50 website sekaligus.
-- **Percepat Auto-Resolve:** di Grafana buka **Alerting → Notification policies → Default policy → Edit**, atur **Group wait** `10s` dan **Group interval** `15s` agar pemulihan status (`resolved`) langsung terkirim dalam hitungan detik.
-- **Panduan Deploy Lengkap** (Supabase CLI, Edge Function secrets, Grafana Webhook Contact Point, dan Vercel): lihat [DEPLOYMENT.md](./DEPLOYMENT.md).
+- **Dashboard Infrastruktur (32 Panel):** impor `grafana/opspulse-monitoring-dashboard.json` di Grafana.
+- **Monitoring 50 Website:** gunakan paket `grafana/website-monitor/` (`opspulse-50-websites-dashboard.json`, `websites-50.json`, dan `blackbox.yml`).
+- **Auto-Resolve Instan:** pada Grafana **Notification policies → Default policy**, atur `Group wait = 10s` dan `Group interval = 15s` agar pemulihan status langsung masuk dalam hitungan detik.
+- **Deploy Produksi Lengkap** (Supabase Edge Functions, Secrets, Grafana Webhook, & Vercel): lihat [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ---
 
-## Scripts
+## Perintah Tersedia
 
-- `npm run dev` — Menjalankan Vite development server
-- `npm run typecheck` — Pemeriksaan TypeScript ketat (`tsc --noEmit`)
-- `npm test` — Menjalankan unit tests Vitest
-- `npm run build` — Build produksi (`tsc --noEmit && vite build`)
-- `npm run preview` — Pratinjau hasil build produksi
+| Perintah | Deskripsi |
+| :--- | :--- |
+| `npm run dev` | Menjalankan Vite development server (`http://localhost:5173`) |
+| `npm run typecheck` | Pemeriksaan TypeScript ketat (`tsc --noEmit`) |
+| `npm test` | Menjalankan seluruh unit tests Vitest |
+| `npm run build` | Build produksi (`tsc --noEmit && vite build`) |
+| `npm run preview` | Pratinjau hasil build produksi secara lokal |
